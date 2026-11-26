@@ -15,7 +15,7 @@ export interface FiltrosDeAgendamento extends PageRequest {
 export interface AgendamentoDetalheDTO extends AgendamentoDTO {
   cliente: { id: string, nome: string }
   responsavel: { id: string, nome: string }
-  processo: { id: string, titulo: string, numeroProcesso: string | null } | null
+  processo: { id: string, titulo: string, numeroProcesso: string | null, area: 'INSS' | 'DPVAT' } | null
   atrasado: boolean
 }
 

@@ -10,7 +10,7 @@ import { toDomain } from "./PostgresAgendamentoRepository.ts";
 const include = {
   cliente: { select: { id: true, nome: true } },
   usuario: { select: { id: true, nome: true } },
-  processo: { select: { id: true, titulo: true, numeroProcesso: true } },
+  processo: { select: { id: true, titulo: true, numeroProcesso: true, area: true } },
 } as const
 
 type Row = Prisma.AgendamentoGetPayload<{ include: typeof include }>
