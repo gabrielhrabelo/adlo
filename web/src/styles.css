@@ -86,3 +86,17 @@ body,.app-shell,.login-screen,.loading-screen,.main-area,.page-content{backgroun
 .appointments-page .primary-button:disabled{opacity:.55;cursor:default}
 .appointments-page .table-empty p{margin:10px 0}
 @media(max-width:760px){.appointments-page .page-heading{flex-direction:column;align-items:stretch}.appointments-page .page-heading>.primary-button{align-self:flex-start}.appointment-dialog{width:calc(100% - 32px)}.appointment-datetime{grid-template-columns:1fr}}
+.edit-dialog{margin:auto;border:1px solid var(--line);color:var(--ink);max-height:calc(100dvh - 32px);overflow-y:auto}
+.edit-dialog::backdrop{background:#00000035;backdrop-filter:blur(3px)}
+.edit-dialog form,.edit-fields{display:grid;gap:16px}
+.edit-fields{border:0;padding:0;margin:0;min-width:0}
+.edit-fields input,.edit-fields select{min-width:0;width:100%}
+.edit-fields input[readonly]{background:#fafafa;color:#777}
+.edit-loading{display:flex;align-items:center;justify-content:center;gap:9px;min-height:140px;font-size:15px;color:#777}
+.edit-load-error{display:grid;gap:8px}
+.edit-load-error .secondary-button{justify-self:start}
+.edit-dialog button:disabled{opacity:.55;cursor:default}
+.table-actions{width:64px;padding:8px 15px;text-align:right}
+.table-actions .icon-button{margin-left:auto}
+.table-actions .icon-button:focus-visible{outline:2px solid #555;outline-offset:2px}
+@media(max-width:760px){.edit-dialog{width:calc(100% - 32px)}}
