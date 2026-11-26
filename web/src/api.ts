@@ -62,6 +62,26 @@ export interface ProcessoListItem extends ProcessoResumo {
   createdAt?: string
 }
 
+export interface AgendamentoItem {
+  id: string
+  titulo: string
+  tipo: 'AUDIENCIA' | 'COMPROMISSO' | 'PRAZO'
+  dataHora: string
+  cliente: { id: string; nome: string }
+  processo: { id: string; titulo: string; area: 'INSS' | 'DPVAT' } | null
+}
+
+interface Page<T> { items: T[]; total: number }
+
+async function allPages<T>(path: string, token: string): Promise<T[]> {
+  const items: T[] = []
+  for (let page = 1; ; page++) {
+    const result = await request<Page<T>>(`${path}${path.includes('?') ? '&' : '?'}page=${page}&pageSize=100`, token)
+    items.push(...result.items)
+    if (items.length >= result.total || !result.items.length) return items
+  }
+}
+
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
     super(message)
@@ -88,6 +108,12 @@ async function request<T>(path: string, token?: string, init: RequestInit = {}):
 }
 
 export const api = {
+  appointments: (token: string, usuarioId: string) => allPages<AgendamentoItem>(`/agendamentos?usuarioId=${encodeURIComponent(usuarioId)}`, token),
+  appointmentClients: (token: string, usuarioId: string) => allPages<ClienteResumo>(`/clientes?ativo=true&usuarioId=${encodeURIComponent(usuarioId)}&ordenarPor=nome`, token),
+  appointmentProcesses: (token: string) => allPages<ProcessoListItem>('/processos?ordenarPor=dataAbertura', token),
+  createAppointment: (token: string, input: { clienteId: string; processoId: string | null; titulo: string; tipo: 'AUDIENCIA' | 'COMPROMISSO'; dataHora: string }) => request<{ id: string }>('/agendamentos', token, {
+    method: 'POST', body: JSON.stringify(input),
+  }),
   login: (email: string, senha: string) => request<{ token: string }>('/auth/login', undefined, {
     method: 'POST', body: JSON.stringify({ email, senha }),
   }),
