@@ -1,0 +1,1450 @@
+{
+  "commit": "f40801a",
+  "api": "simulated",
+  "checks": {
+    "loginReducedMotion": {
+      "ambient": "none"
+    },
+    "clientPagination": {
+      "rows": 100,
+      "apiTotal": 121,
+      "requests": [
+        {
+          "path": "/clientes",
+          "page": "1",
+          "pageSize": "100",
+          "method": "GET"
+        },
+        {
+          "path": "/clientes",
+          "page": "1",
+          "pageSize": "100",
+          "method": "GET"
+        }
+      ],
+      "counter": "100 clientes"
+    },
+    "cpfSearch": {
+      "rows": 1,
+      "counter": "0 clientes"
+    },
+    "emptyClientSearch": {
+      "rows": 0,
+      "body": ""
+    },
+    "clientsShortcut": {
+      "tag": "BUTTON",
+      "label": null,
+      "placeholder": null
+    },
+    "createModalSemantics": {
+      "dialogs": 0,
+      "bodyOverflow": "visible"
+    },
+    "createModalFocus": [
+      {
+        "tag": "INPUT",
+        "name": "",
+        "inModal": true
+      },
+      {
+        "tag": "INPUT",
+        "name": "",
+        "inModal": true
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Cancelar",
+        "inModal": true
+      },
+      {
+        "tag": "BODY",
+        "name": "adlo.ESCRITÓRIOQuadroProcessosClientesAgendam",
+        "inModal": false
+      },
+      {
+        "tag": "A",
+        "name": "ADLO, início",
+        "inModal": false
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Recolher menu lateral",
+        "inModal": false
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Quadro",
+        "inModal": false
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Processos",
+        "inModal": false
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Clientes",
+        "inModal": false
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Agendamentos",
+        "inModal": false
+      }
+    ],
+    "escapeDuringSave": {
+      "modalStillOpen": 0,
+      "requestPending": true
+    },
+    "processPagination": {
+      "rows": 100,
+      "apiTotal": 121,
+      "requests": [
+        {
+          "path": "/processos",
+          "page": "1",
+          "pageSize": "100",
+          "method": "GET"
+        },
+        {
+          "path": "/processos",
+          "page": "1",
+          "pageSize": "100",
+          "method": "GET"
+        }
+      ]
+    },
+    "editModalSemantics": {
+      "dialogs": 1,
+      "bodyOverflow": "hidden"
+    },
+    "sidebarStylesDesktop": {
+      "selector": "sidebar  ",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 252,
+        "height": 1000
+      },
+      "transition": "width 0.18s ease-out",
+      "transform": "none",
+      "animation": "none",
+      "color": "rgb(21, 21, 21)",
+      "background": "rgb(255, 255, 255)",
+      "fontSize": "18px",
+      "fontWeight": "400"
+    },
+    "sidebarStylesMobile": {
+      "selector": "sidebar  ",
+      "rect": {
+        "x": -252,
+        "y": 0,
+        "width": 252,
+        "height": 844
+      },
+      "transition": "width 0.18s ease-out",
+      "transform": "matrix(1, 0, 0, 1, -252, 0)",
+      "animation": "none",
+      "color": "rgb(21, 21, 21)",
+      "background": "rgb(255, 255, 255)",
+      "fontSize": "18px",
+      "fontWeight": "400"
+    },
+    "mobileTabStops": [
+      {
+        "tag": "BUTTON",
+        "name": "Redimensionar menu lateral",
+        "inSidebar": true,
+        "x": -8,
+        "right": 6
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Sair da conta",
+        "inSidebar": true,
+        "x": -237,
+        "right": -16
+      },
+      {
+        "tag": "BUTTON",
+        "name": "Agendamentos",
+        "inSidebar": true,
+        "x": -237,
+        "right": -16
+      }
+    ],
+    "mobileEscape": {
+      "drawerStillOpen": 1,
+      "active": "Abrir navegação"
+    },
+    "reducedMotionCard": {
+      "selector": "process-card  ",
+      "rect": {
+        "x": 25,
+        "y": 482.59375,
+        "width": 224,
+        "height": 207.5
+      },
+      "transition": "border-color 1e-05s, box-shadow 1e-05s, transform 1e-05s",
+      "transform": "matrix(1, 0, 0, 1, 0, -1)",
+      "animation": "1e-05s",
+      "color": "rgb(21, 21, 21)",
+      "background": "rgb(255, 255, 255)",
+      "fontSize": "18px",
+      "fontWeight": "400"
+    },
+    "smallCreateModal": {
+      "selector": "process-modal",
+      "rect": {
+        "x": 20,
+        "y": 20,
+        "width": 350,
+        "height": 605
+      },
+      "transition": "all",
+      "transform": "none",
+      "animation": "0.18s cubic-bezier(0.23, 1, 0.32, 1) modal-in",
+      "color": "rgb(21, 21, 21)",
+      "background": "rgb(255, 255, 255)",
+      "fontSize": "18px",
+      "fontWeight": "400"
+    },
+    "apiWrites": [
+      {
+        "path": "/clientes",
+        "page": null,
+        "pageSize": null,
+        "method": "POST"
+      }
+    ]
+  },
+  "contrast": {
+    "login-desktop": {
+      "count": 0,
+      "examples": []
+    },
+    "clientes-desktop": {
+      "count": 9,
+      "examples": [
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "nav-label",
+          "color": "rgb(160, 160, 160)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 2.61,
+          "required": 4.5
+        },
+        {
+          "text": "gabriel@example.com",
+          "selector": "SPAN",
+          "color": "rgb(153, 153, 153)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14.5,
+          "ratio": 2.85,
+          "required": 4.5
+        },
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "eyebrow",
+          "color": "rgb(147, 147, 147)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 3.07,
+          "required": 4.5
+        },
+        {
+          "text": "Cadastro e contatos dos clientes do escritório.",
+          "selector": "subtitle",
+          "color": "rgb(144, 144, 144)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 16,
+          "ratio": 3.19,
+          "required": 4.5
+        },
+        {
+          "text": "CLIENTE",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "CPF / CNPJ",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "CONTATO",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "PROCESSOS",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "SITUAÇÃO",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        }
+      ]
+    },
+    "cadastro-cliente": {
+      "count": 11,
+      "examples": [
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "nav-label",
+          "color": "rgb(160, 160, 160)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 2.61,
+          "required": 4.5
+        },
+        {
+          "text": "gabriel@example.com",
+          "selector": "SPAN",
+          "color": "rgb(153, 153, 153)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14.5,
+          "ratio": 2.85,
+          "required": 4.5
+        },
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "eyebrow",
+          "color": "rgb(147, 147, 147)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 3.07,
+          "required": 4.5
+        },
+        {
+          "text": "Cadastro e contatos dos clientes do escritório.",
+          "selector": "subtitle",
+          "color": "rgb(144, 144, 144)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 16,
+          "ratio": 3.19,
+          "required": 4.5
+        },
+        {
+          "text": "CLIENTE",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "CPF / CNPJ",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "CONTATO",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "PROCESSOS",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "SITUAÇÃO",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "CADASTRO NO ADLO",
+          "selector": "modal-kicker",
+          "color": "rgb(128, 128, 128)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 3.95,
+          "required": 4.5
+        },
+        {
+          "text": "Os campos opcionais podem ser preenchidos depois.",
+          "selector": "P",
+          "color": "rgb(149, 149, 149)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 15,
+          "ratio": 3,
+          "required": 4.5
+        }
+      ]
+    },
+    "processos-desktop": {
+      "count": 19,
+      "examples": [
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "nav-label",
+          "color": "rgb(160, 160, 160)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 2.61,
+          "required": 4.5
+        },
+        {
+          "text": "gabriel@example.com",
+          "selector": "SPAN",
+          "color": "rgb(153, 153, 153)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14.5,
+          "ratio": 2.85,
+          "required": 4.5
+        },
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "eyebrow",
+          "color": "rgb(147, 147, 147)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 3.07,
+          "required": 4.5
+        },
+        {
+          "text": "Consulte e cadastre os processos do escritório.",
+          "selector": "subtitle",
+          "color": "rgb(144, 144, 144)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 16,
+          "ratio": 3.19,
+          "required": 4.5
+        },
+        {
+          "text": "PROCESSO",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "CLIENTE",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "ÁREA",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "ABERTURA",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "STATUS",
+          "selector": "TH",
+          "color": "rgb(119, 119, 119)",
+          "background": [
+            250,
+            250,
+            250
+          ],
+          "fontSize": 14,
+          "ratio": 4.29,
+          "required": 4.5
+        },
+        {
+          "text": "PROTOCOLO/2026/123456",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1001",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1002",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1003",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1004",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1005",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1006",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1007",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1008",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        },
+        {
+          "text": "1009",
+          "selector": "SMALL",
+          "color": "rgb(136, 136, 136)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.54,
+          "required": 4.5
+        }
+      ]
+    },
+    "quadro-desktop": {
+      "count": 30,
+      "examples": [
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "nav-label",
+          "color": "rgb(160, 160, 160)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 2.61,
+          "required": 4.5
+        },
+        {
+          "text": "gabriel@example.com",
+          "selector": "SPAN",
+          "color": "rgb(153, 153, 153)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14.5,
+          "ratio": 2.85,
+          "required": 4.5
+        },
+        {
+          "text": "Acompanhe os processos cadastrados no ADLO.",
+          "selector": "subtitle",
+          "color": "rgb(144, 144, 144)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 16,
+          "ratio": 3.19,
+          "required": 4.5
+        },
+        {
+          "text": "Processos neste quadro",
+          "selector": "SPAN",
+          "color": "rgb(141, 141, 141)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.32,
+          "required": 4.5
+        },
+        {
+          "text": "6 etapas",
+          "selector": "SMALL",
+          "color": "rgb(144, 144, 144)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.19,
+          "required": 4.5
+        },
+        {
+          "text": "Agendamentos nos próximos 7 dias",
+          "selector": "SPAN",
+          "color": "rgb(141, 141, 141)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.32,
+          "required": 4.5
+        },
+        {
+          "text": "no quadro",
+          "selector": "SMALL",
+          "color": "rgb(144, 144, 144)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.19,
+          "required": 4.5
+        },
+        {
+          "text": "Na etapa concluído",
+          "selector": "SPAN",
+          "color": "rgb(141, 141, 141)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.32,
+          "required": 4.5
+        },
+        {
+          "text": "neste quadro",
+          "selector": "SMALL",
+          "color": "rgb(144, 144, 144)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14,
+          "ratio": 3.19,
+          "required": 4.5
+        },
+        {
+          "text": "4  processos",
+          "selector": "board-card-total",
+          "color": "rgb(145, 145, 145)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 3.15,
+          "required": 4.5
+        },
+        {
+          "text": "Ctrl K",
+          "selector": "KBD",
+          "color": "rgb(160, 160, 160)",
+          "background": [
+            249,
+            249,
+            249
+          ],
+          "fontSize": 12,
+          "ratio": 2.48,
+          "required": 4.5
+        },
+        {
+          "text": "2",
+          "selector": "column-count",
+          "color": "rgb(140, 140, 140)",
+          "background": [
+            243,
+            243,
+            243
+          ],
+          "fontSize": 13,
+          "ratio": 3.03,
+          "required": 4.5
+        },
+        {
+          "text": "PROTOCOLO/2026/123456",
+          "selector": "SPAN",
+          "color": "rgb(159, 159, 159)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.65,
+          "required": 4.5
+        },
+        {
+          "text": "Audiência  ·  10 de dez.",
+          "selector": "SPAN",
+          "color": "rgb(142, 142, 142)",
+          "background": [
+            245,
+            245,
+            245
+          ],
+          "fontSize": 12,
+          "ratio": 3.01,
+          "required": 4.5
+        },
+        {
+          "text": "Triagem",
+          "selector": "status-caption",
+          "color": "rgb(151, 151, 151)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.92,
+          "required": 4.5
+        },
+        {
+          "text": "1001",
+          "selector": "SPAN",
+          "color": "rgb(159, 159, 159)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.65,
+          "required": 4.5
+        },
+        {
+          "text": "Triagem",
+          "selector": "status-caption",
+          "color": "rgb(151, 151, 151)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.92,
+          "required": 4.5
+        },
+        {
+          "text": "2",
+          "selector": "column-count",
+          "color": "rgb(140, 140, 140)",
+          "background": [
+            243,
+            243,
+            243
+          ],
+          "fontSize": 13,
+          "ratio": 3.03,
+          "required": 4.5
+        },
+        {
+          "text": "1050",
+          "selector": "SPAN",
+          "color": "rgb(159, 159, 159)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.65,
+          "required": 4.5
+        },
+        {
+          "text": "Documentação",
+          "selector": "status-caption",
+          "color": "rgb(151, 151, 151)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.92,
+          "required": 4.5
+        },
+        {
+          "text": "1051",
+          "selector": "SPAN",
+          "color": "rgb(159, 159, 159)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.65,
+          "required": 4.5
+        },
+        {
+          "text": "Documentação",
+          "selector": "status-caption",
+          "color": "rgb(151, 151, 151)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 12,
+          "ratio": 2.92,
+          "required": 4.5
+        },
+        {
+          "text": "0",
+          "selector": "column-count",
+          "color": "rgb(140, 140, 140)",
+          "background": [
+            243,
+            243,
+            243
+          ],
+          "fontSize": 13,
+          "ratio": 3.03,
+          "required": 4.5
+        },
+        {
+          "text": "Nenhum processo nesta etapa",
+          "selector": "column-empty",
+          "color": "rgb(161, 161, 161)",
+          "background": [
+            252,
+            252,
+            252
+          ],
+          "fontSize": 13,
+          "ratio": 2.52,
+          "required": 4.5
+        },
+        {
+          "text": "0",
+          "selector": "column-count",
+          "color": "rgb(140, 140, 140)",
+          "background": [
+            243,
+            243,
+            243
+          ],
+          "fontSize": 13,
+          "ratio": 3.03,
+          "required": 4.5
+        }
+      ]
+    },
+    "cliente-detalhe": {
+      "count": 3,
+      "examples": [
+        {
+          "text": "ESCRITÓRIO",
+          "selector": "nav-label",
+          "color": "rgb(160, 160, 160)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 2.61,
+          "required": 4.5
+        },
+        {
+          "text": "gabriel@example.com",
+          "selector": "SPAN",
+          "color": "rgb(153, 153, 153)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 14.5,
+          "ratio": 2.85,
+          "required": 4.5
+        },
+        {
+          "text": "CADASTRO DO CLIENTE",
+          "selector": "eyebrow",
+          "color": "rgb(147, 147, 147)",
+          "background": [
+            255,
+            255,
+            255
+          ],
+          "fontSize": 13,
+          "ratio": 3.07,
+          "required": 4.5
+        }
+      ]
+    }
+  },
+  "layouts": {
+    "quadro-1024": {
+      "width": 1024,
+      "height": 844,
+      "documentWidth": 1024,
+      "pageOverflow": false,
+      "clippedControls": [
+        {
+          "tag": "BUTTON",
+          "text": "Atualizar quadro",
+          "ancestor": "board-section",
+          "right": 1008,
+          "ancestorRight": 1000
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Em andamento",
+          "ancestor": "board-section",
+          "right": 1217,
+          "ancestorRight": 1000
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Aguardando",
+          "ancestor": "board-section",
+          "right": 1455,
+          "ancestorRight": 1000
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Concluído",
+          "ancestor": "board-section",
+          "right": 1693,
+          "ancestorRight": 1000
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Nova coluna",
+          "ancestor": "board-section",
+          "right": 1935,
+          "ancestorRight": 1000
+        }
+      ]
+    },
+    "quadro-768": {
+      "width": 768,
+      "height": 844,
+      "documentWidth": 768,
+      "pageOverflow": false,
+      "clippedControls": [
+        {
+          "tag": "SELECT",
+          "text": "Filtrar por área",
+          "ancestor": "board-section",
+          "right": 962,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Atualizar quadro",
+          "ancestor": "board-section",
+          "right": 1008,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Protocolo",
+          "ancestor": "board-section",
+          "right": 979,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Em andamento",
+          "ancestor": "board-section",
+          "right": 1217,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Aguardando",
+          "ancestor": "board-section",
+          "right": 1455,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Concluído",
+          "ancestor": "board-section",
+          "right": 1693,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Nova coluna",
+          "ancestor": "board-section",
+          "right": 1935,
+          "ancestorRight": 744
+        }
+      ]
+    },
+    "quadro-760": {
+      "width": 760,
+      "height": 844,
+      "documentWidth": 760,
+      "pageOverflow": false,
+      "clippedControls": [
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Em andamento",
+          "ancestor": "board-section",
+          "right": 957,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Aguardando",
+          "ancestor": "board-section",
+          "right": 1195,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Concluído",
+          "ancestor": "board-section",
+          "right": 1433,
+          "ancestorRight": 744
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Nova coluna",
+          "ancestor": "board-section",
+          "right": 1675,
+          "ancestorRight": 744
+        }
+      ]
+    },
+    "quadro-390": {
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "pageOverflow": false,
+      "clippedControls": [
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Documentação",
+          "ancestor": "board-section",
+          "right": 481,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Detalhes do processo de Cliente de auditoria 051",
+          "ancestor": "board-section",
+          "right": 477,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Mover Cliente de auditoria 051 para próxima etapa",
+          "ancestor": "board-section",
+          "right": 473,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Detalhes do processo de Cliente de auditoria 052",
+          "ancestor": "board-section",
+          "right": 477,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Mover Cliente de auditoria 052 para próxima etapa",
+          "ancestor": "board-section",
+          "right": 473,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Protocolo",
+          "ancestor": "board-section",
+          "right": 719,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Em andamento",
+          "ancestor": "board-section",
+          "right": 957,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Aguardando",
+          "ancestor": "board-section",
+          "right": 1195,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Concluído",
+          "ancestor": "board-section",
+          "right": 1433,
+          "ancestorRight": 374
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Nova coluna",
+          "ancestor": "board-section",
+          "right": 1675,
+          "ancestorRight": 374
+        }
+      ]
+    },
+    "quadro-360": {
+      "width": 360,
+      "height": 844,
+      "documentWidth": 360,
+      "pageOverflow": false,
+      "clippedControls": [
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Documentação",
+          "ancestor": "board-section",
+          "right": 481,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Detalhes do processo de Cliente de auditoria 051",
+          "ancestor": "board-section",
+          "right": 477,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Mover Cliente de auditoria 051 para próxima etapa",
+          "ancestor": "board-section",
+          "right": 473,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Detalhes do processo de Cliente de auditoria 052",
+          "ancestor": "board-section",
+          "right": 477,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Mover Cliente de auditoria 052 para próxima etapa",
+          "ancestor": "board-section",
+          "right": 473,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Protocolo",
+          "ancestor": "board-section",
+          "right": 719,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Em andamento",
+          "ancestor": "board-section",
+          "right": 957,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Aguardando",
+          "ancestor": "board-section",
+          "right": 1195,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Opções da coluna Concluído",
+          "ancestor": "board-section",
+          "right": 1433,
+          "ancestorRight": 344
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Nova coluna",
+          "ancestor": "board-section",
+          "right": 1675,
+          "ancestorRight": 344
+        }
+      ]
+    },
+    "agendamentos-mobile": {
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "pageOverflow": false,
+      "clippedControls": []
+    },
+    "documentos-mobile": {
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "pageOverflow": false,
+      "clippedControls": []
+    }
+  },
+  "metrics": {
+    "sidebar-resize-4-cards": {
+      "cards": 4,
+      "layoutCount": 50,
+      "layoutDurationMs": 15.524,
+      "recalcStyleCount": 95,
+      "taskDurationMs": 551.24
+    },
+    "sidebar-resize-300-cards": {
+      "cards": 300,
+      "layoutCount": 126,
+      "layoutDurationMs": 37.145,
+      "recalcStyleCount": 131,
+      "taskDurationMs": 7267.553
+    }
+  },
+  "consoleErrors": [],
+  "requestFailures": []
+}
