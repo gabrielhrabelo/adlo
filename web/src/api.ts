@@ -255,11 +255,17 @@ export const api = {
     method: 'POST', body: JSON.stringify({ nome }),
   }),
   clients: (token: string, usuarioId: string) => request<{ items: ClienteResumo[] }>(`/clientes?page=1&pageSize=100&ativo=true&usuarioId=${encodeURIComponent(usuarioId)}&ordenarPor=nome`, token),
-  allClients: (token: string, usuarioId: string, busca = '') => request<{ items: ClienteResumo[]; total: number }>(`/clientes?page=1&pageSize=100&usuarioId=${encodeURIComponent(usuarioId)}&ordenarPor=nome${busca ? `&busca=${encodeURIComponent(busca)}` : ''}`, token),
+  allClients: async (token: string, usuarioId: string, busca = '') => {
+    const items = await allPages<ClienteResumo>(`/clientes?usuarioId=${encodeURIComponent(usuarioId)}&ordenarPor=nome${busca ? `&busca=${encodeURIComponent(busca)}` : ''}`, token)
+    return { items, total: items.length }
+  },
   createClient: (token: string, input: { nome: string; cpfCnpj?: string | null; email?: string | null; telefones?: { numero: string }[] }) => request<ClienteResumo>('/clientes', token, {
     method: 'POST', body: JSON.stringify(input),
   }),
-  processes: (token: string) => request<{ items: ProcessoListItem[]; total: number }>('/processos?page=1&pageSize=100&ordenarPor=dataAbertura', token),
+  processes: async (token: string) => {
+    const items = await allPages<ProcessoListItem>('/processos?ordenarPor=dataAbertura', token)
+    return { items, total: items.length }
+  },
   createProcess: (token: string, input: { clienteId: string; titulo: string; area: 'INSS' | 'DPVAT'; numeroProcesso?: string | null; dataAbertura?: string; tribunal?: string | null }) => request<ProcessoResumo>('/processos', token, {
     method: 'POST', body: JSON.stringify(input),
   }),
