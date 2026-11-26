@@ -6,17 +6,17 @@ import { ClientActions } from './ClientActions'
 import { clientHref, readClientRoute, readPage } from './clientNavigation'
 import { EditarCadastro, type CadastroEmEdicao } from './EditarCadastro'
 import { isValidNumeroProcesso } from './validation'
+import { clearSession, readSession, saveSession, SESSION_CHANGED, SESSION_KEY } from './authSession'
 import { api, ApiError, type BoardDetail, type BoardSummary, type ClienteResumo, type ProcessoListItem, type UserProfile } from './api'
 import { BriefcaseBusiness, CalendarDays, Check, ChevronRight, Clock3, FileText, LayoutGrid, LoaderCircle, LogOut, Menu, MoreHorizontal, Plus, Pencil, Settings2, RefreshCw, Search, SlidersHorizontal, Users, X, PanelLeftClose, PanelLeftOpen, GripVertical } from 'lucide-react'
 
-const API_TOKEN_KEY = 'adlo.accessToken'
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Não foi possível concluir a solicitação.'
 }
 
 function App() {
-  const [token, setToken] = useState(() => sessionStorage.getItem(API_TOKEN_KEY))
+  const [token, setToken] = useState(() => readSession()?.token ?? null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [boards, setBoards] = useState<BoardSummary[]>([])
   const [boardId, setBoardId] = useState('')
@@ -87,15 +87,38 @@ function App() {
     setClientPhoneError('')
   }, [modal])
 
-  const logout = useCallback(() => {
-    sessionStorage.removeItem(API_TOKEN_KEY)
+  const resetWorkspace = useCallback(() => {
     setToken(null)
     setProfile(null)
     setBoard(null)
+    setBoardId('')
     setBoards([])
     setClients([])
+    setProcesses([])
+    setEditing(null)
+    setBoardSettings(null)
+    setModal(null)
     setPageError('')
   }, [])
+
+  const logout = useCallback(() => {
+    const session = readSession()
+    clearSession()
+    resetWorkspace()
+    if (session?.refreshToken) void api.logout(session.refreshToken).catch(() => {})
+  }, [resetWorkspace])
+
+  useEffect(() => {
+    const sync = () => {
+      const session = readSession()
+      if (session) setToken(session.token)
+      else resetWorkspace()
+    }
+    const storageChanged = (event: StorageEvent) => { if (event.key === SESSION_KEY || event.key === null) sync() }
+    window.addEventListener(SESSION_CHANGED, sync)
+    window.addEventListener('storage', storageChanged)
+    return () => { window.removeEventListener(SESSION_CHANGED, sync); window.removeEventListener('storage', storageChanged) }
+  }, [resetWorkspace])
 
   const handleApiError = useCallback((error: unknown) => {
     if (error instanceof ApiError && error.status === 401) {
@@ -180,7 +203,7 @@ function App() {
     setLoginError('')
     try {
       const result = await api.login(email.trim(), password)
-      sessionStorage.setItem(API_TOKEN_KEY, result.token)
+      saveSession(result)
       setToken(result.token)
       setPassword('')
     } catch (error) {

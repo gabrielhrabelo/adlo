@@ -1,3 +1,5 @@
+import { clearSession, readSession, saveSession, type StoredSession } from './authSession'
+
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3333').replace(/\/+$/, '')
 
 export interface UserProfile {
@@ -142,16 +144,45 @@ export class ApiError extends Error {
   }
 }
 
+let refreshing: Promise<string> | null = null
+
+async function renewAccessToken(): Promise<string> {
+  if (refreshing) return refreshing
+  const session = readSession()
+  if (!session?.refreshToken) throw new ApiError('Entre novamente para continuar.', 401)
+  refreshing = (async () => {
+    try {
+      const result = await request<{ token: string }>('/auth/refresh', undefined, { method: 'POST', body: JSON.stringify({ refreshToken: session.refreshToken }) })
+      if (readSession()?.refreshToken !== session.refreshToken) throw new ApiError('A sessão foi encerrada.', 401)
+      saveSession({ token: result.token, refreshToken: session.refreshToken! })
+      return result.token
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401 && readSession()?.refreshToken === session.refreshToken) clearSession()
+      throw error
+    } finally { refreshing = null }
+  })()
+  return refreshing
+}
+
 async function authorizedResponse(path: string, token?: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
   if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
-  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const session = token ? readSession() : null
+  const accessToken = session?.token ?? token
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
 
-  let response: Response
-  try {
-    response = await fetch(`${API_URL}${path}`, { ...init, headers })
-  } catch {
-    throw new ApiError(`Não foi possível acessar a API em ${API_URL}. Confira se o backend está em execução e se VITE_API_URL está correto.`, 0)
+  const send = async () => {
+    try { return await fetch(`${API_URL}${path}`, { ...init, headers }) }
+    catch { throw new ApiError(`Não foi possível acessar a API em ${API_URL}. Confira se o backend está em execução e se VITE_API_URL está correto.`, 0) }
+  }
+  let response = await send()
+  if (response.status === 401 && token && session?.refreshToken) {
+    const current = readSession()
+    if (current?.refreshToken === session.refreshToken) {
+      const renewedToken = current.token !== accessToken ? current.token : await renewAccessToken()
+      headers.set('Authorization', `Bearer ${renewedToken}`)
+      response = await send()
+    }
   }
 
   if (!response.ok) {
@@ -199,9 +230,10 @@ export const api = {
   createAppointment: (token: string, input: { clienteId: string; processoId: string | null; titulo: string; tipo: 'AUDIENCIA' | 'COMPROMISSO'; dataHora: string }) => request<{ id: string }>('/agendamentos', token, {
     method: 'POST', body: JSON.stringify(input),
   }),
-  login: (email: string, senha: string) => request<{ token: string }>('/auth/login', undefined, {
+  login: (email: string, senha: string) => request<StoredSession>('/auth/login', undefined, {
     method: 'POST', body: JSON.stringify({ email, senha }),
   }),
+  logout: (refreshToken: string) => request<void>('/auth/logout', undefined, { method: 'POST', body: JSON.stringify({ refreshToken }) }),
   profile: (token: string) => request<UserProfile>('/usuarios/me', token),
   boards: (token: string) => request<BoardSummary[]>('/boards', token),
   board: (token: string, id: string) => request<BoardDetail>(`/boards/${encodeURIComponent(id)}`, token),

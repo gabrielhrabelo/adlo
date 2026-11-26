@@ -4,7 +4,7 @@ O ADLO é um sistema de gestão para escritórios de advocacia. Ele reúne infor
 
 ## Funcionalidades disponíveis
 
-- **Acesso ao sistema:** autenticação com e-mail e senha.
+- **Acesso ao sistema:** autenticação com e-mail e senha, com login persistente entre visitas e renovação automática da sessão.
 - **Clientes:** cadastro, busca e edição de dados pessoais e de contato. Cada cliente possui uma página com seus documentos, notas e histórico, acessível pela tabela ou pelo menu de ações.
 - **Processos:** cadastro, consulta, busca e edição de processos vinculados a clientes, com área de atuação (INSS ou DPVAT), número do processo, data de abertura e tribunal.
 - **Quadro kanban:** acompanhamento dos processos por colunas e movimentação de cards entre etapas. O quadro permite alterar seu nome, criar até 20 colunas, editar nomes e cores, reorganizar a ordem e remover colunas vazias. As colunas podem ser vinculadas às etapas dos processos para atualizar seu status ao mover os cards.
