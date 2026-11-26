@@ -63,7 +63,31 @@ export interface ProcessoListItem extends ProcessoResumo {
 }
 
 export interface ClienteDetalhe extends ClienteResumo {
+  createdAt: string
+  observacoes: string | null
   telefones: { tipo: 'CELULAR' | 'RESIDENCIAL' | 'COMERCIAL'; numero: string }[]
+}
+
+export interface DocumentoItem {
+  id: string
+  nomeArquivo: string
+  tipo: string
+  tamanhoBytes: number
+  dataUpload: string
+  enviadoPor: { id: string; nome: string } | null
+}
+
+export type CanalAtendimento = 'PRESENCIAL' | 'TELEFONE' | 'WHATSAPP' | 'EMAIL'
+
+export interface NotaItem {
+  id: string
+  assunto: string
+  conteudo: string
+  canal: CanalAtendimento
+  ocorridoEm: string
+  createdAt: string
+  usuario: { id: string; nome: string } | null
+  processo: { id: string; titulo: string } | null
 }
 
 export interface ProcessoEdicao {
@@ -79,6 +103,7 @@ export interface AgendamentoItem {
   titulo: string
   tipo: 'AUDIENCIA' | 'COMPROMISSO' | 'PRAZO'
   dataHora: string
+  createdAt: string
   cliente: { id: string; nome: string }
   processo: { id: string; titulo: string; area: 'INSS' | 'DPVAT' } | null
 }
@@ -101,9 +126,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, token?: string, init: RequestInit = {}): Promise<T> {
+async function authorizedResponse(path: string, token?: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers)
-  if (init.body) headers.set('Content-Type', 'application/json')
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   let response: Response
@@ -113,13 +138,33 @@ async function request<T>(path: string, token?: string, init: RequestInit = {}):
     throw new ApiError(`Não foi possível acessar a API em ${API_URL}. Confira se o backend está em execução e se VITE_API_URL está correto.`, 0)
   }
 
-  if (response.status === 204) return undefined as T
-  const payload = await response.json().catch(() => null) as { message?: string } | null
-  if (!response.ok) throw new ApiError(payload?.message ?? `A API respondeu com erro ${response.status}.`, response.status)
-  return payload as T
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { message?: string } | null
+    throw new ApiError(payload?.message ?? `A API respondeu com erro ${response.status}.`, response.status)
+  }
+  return response
+}
+
+async function request<T>(path: string, token?: string, init: RequestInit = {}): Promise<T> {
+  const response = await authorizedResponse(path, token, init)
+  return response.status === 204 ? undefined as T : response.json() as Promise<T>
 }
 
 export const api = {
+  clientDocuments: (token: string, id: string) => allPages<DocumentoItem>(`/clientes/${encodeURIComponent(id)}/documentos`, token),
+  uploadDocument: (token: string, id: string, file: File) => {
+    const body = new FormData()
+    body.append('arquivo', file)
+    return request<{ id: string }>(`/clientes/${encodeURIComponent(id)}/documentos`, token, { method: 'POST', body })
+  },
+  documentContent: async (token: string, clientId: string, documentId: string) => {
+    const response = await authorizedResponse(`/clientes/${encodeURIComponent(clientId)}/documentos/${encodeURIComponent(documentId)}/conteudo?download=true`, token)
+    return response.blob()
+  },
+  clientNotes: (token: string, id: string) => allPages<NotaItem>(`/clientes/${encodeURIComponent(id)}/atendimentos`, token),
+  createNote: (token: string, id: string, input: { assunto: string; conteudo: string; canal: CanalAtendimento; processoId: string | null }) => request<{ id: string }>(`/clientes/${encodeURIComponent(id)}/atendimentos`, token, { method: 'POST', body: JSON.stringify(input) }),
+  clientProcesses: (token: string, id: string) => allPages<ProcessoListItem>(`/processos?clienteId=${encodeURIComponent(id)}&incluirArquivados=true&ordenarPor=dataAbertura`, token),
+  clientAppointments: (token: string, id: string) => allPages<AgendamentoItem>(`/agendamentos?clienteId=${encodeURIComponent(id)}`, token),
   client: (token: string, id: string) => request<ClienteDetalhe>(`/clientes/${encodeURIComponent(id)}`, token),
   updateClient: (token: string, id: string, input: { nome: string; cpfCnpj: string | null; email: string | null; telefones?: ClienteDetalhe['telefones'] }) => request<ClienteDetalhe>(`/clientes/${encodeURIComponent(id)}`, token, {
     method: 'PATCH', body: JSON.stringify(input),
