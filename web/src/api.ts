@@ -62,6 +62,18 @@ export interface ProcessoListItem extends ProcessoResumo {
   createdAt?: string
 }
 
+export interface ClienteDetalhe extends ClienteResumo {
+  telefones: { tipo: 'CELULAR' | 'RESIDENCIAL' | 'COMERCIAL'; numero: string }[]
+}
+
+export interface ProcessoEdicao {
+  titulo: string
+  numeroProcesso: string | null
+  area: 'INSS' | 'DPVAT'
+  dataAbertura: string
+  tribunal: string | null
+}
+
 export interface AgendamentoItem {
   id: string
   titulo: string
@@ -108,6 +120,14 @@ async function request<T>(path: string, token?: string, init: RequestInit = {}):
 }
 
 export const api = {
+  client: (token: string, id: string) => request<ClienteDetalhe>(`/clientes/${encodeURIComponent(id)}`, token),
+  updateClient: (token: string, id: string, input: { nome: string; cpfCnpj: string | null; email: string | null; telefones?: ClienteDetalhe['telefones'] }) => request<ClienteDetalhe>(`/clientes/${encodeURIComponent(id)}`, token, {
+    method: 'PATCH', body: JSON.stringify(input),
+  }),
+  process: (token: string, id: string) => request<ProcessoEdicao>(`/processos/${encodeURIComponent(id)}`, token),
+  updateProcess: (token: string, id: string, input: ProcessoEdicao) => request<ProcessoResumo>(`/processos/${encodeURIComponent(id)}`, token, {
+    method: 'PATCH', body: JSON.stringify(input),
+  }),
   appointments: (token: string, usuarioId: string) => allPages<AgendamentoItem>(`/agendamentos?usuarioId=${encodeURIComponent(usuarioId)}`, token),
   appointmentClients: (token: string, usuarioId: string) => allPages<ClienteResumo>(`/clientes?ativo=true&usuarioId=${encodeURIComponent(usuarioId)}&ordenarPor=nome`, token),
   appointmentProcesses: (token: string) => allPages<ProcessoListItem>('/processos?ordenarPor=dataAbertura', token),
