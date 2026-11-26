@@ -6,6 +6,7 @@ import type { RegisterUser } from "../../application/RegisterUser.ts";
 import type { UpdateUserProfile } from "../../application/UpdateUserProfile.ts";
 import { ForbiddenError } from "../../domain/errors.ts";
 import { PAPEIS, type Papel } from "../../domain/Papel.ts";
+import type { PersistentSession } from '../../application/PersistentSession.ts';
 
 interface UserUseCases {
   registerUser: RegisterUser
@@ -13,9 +14,14 @@ interface UserUseCases {
   getUserProfile: GetUserProfile
   updateUserProfile: UpdateUserProfile
   changePassword: ChangePassword
+  persistentSession: PersistentSession
 }
 
 const str = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength }) as const
+const sessionBody = {
+  type: 'object', required: ['refreshToken'], additionalProperties: false,
+  properties: { refreshToken: { type: 'string', minLength: 43, maxLength: 43, pattern: '^[A-Za-z0-9_-]{43}$' } },
+} as const
 
 export function userRoutes(useCases: UserUseCases, authenticate: (request: FastifyRequest) => Promise<void>) {
   return async (app: FastifyInstance) => {
@@ -28,7 +34,21 @@ export function userRoutes(useCases: UserUseCases, authenticate: (request: Fasti
           properties: { email: str(254), senha: str(128) }
         }
       }
-    }, async (request) => useCases.authenticateUser.execute(request.body))
+    }, async (request, reply) => {
+      reply.header('Cache-Control', 'no-store')
+      return useCases.authenticateUser.execute(request.body)
+    })
+
+    app.post<{ Body: { refreshToken: string } }>('/auth/refresh', { schema: { body: sessionBody } }, async (request, reply) => {
+      reply.header('Cache-Control', 'no-store')
+      return useCases.persistentSession.renew(request.body.refreshToken)
+    })
+
+    app.post<{ Body: { refreshToken: string } }>('/auth/logout', { schema: { body: sessionBody } }, async (request, reply) => {
+      reply.header('Cache-Control', 'no-store')
+      await useCases.persistentSession.end(request.body.refreshToken)
+      return reply.status(204).send()
+    })
 
     app.post<{ Body: { nome: string, email: string, senha: string, papel?: Papel } }>('/usuarios', {
       preHandler: authenticate,

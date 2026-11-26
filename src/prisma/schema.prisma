@@ -78,6 +78,7 @@ model Usuario {
   atendimentos       Atendimento[]
   documentosEnviados Documento[]
   logsAuditoria      LogAuditoria[]
+  sessoesPersistentes SessaoPersistente[]
 
   @@index([ativo])
 }
@@ -227,6 +228,16 @@ model Board {
   versao    Int      @default(1)
   usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   colunas   Coluna[]
+
+  @@index([usuarioId])
+}
+
+model SessaoPersistente {
+  tokenHash        String   @id @db.Char(64)
+  usuarioId        String
+  senhaFingerprint String   @db.Char(64)
+  criadoEm         DateTime @default(now()) @db.Timestamptz(3)
+  usuario          Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
 }

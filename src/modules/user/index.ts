@@ -10,15 +10,19 @@ import { userRoutes } from "./infrastructure/http/userRoutes.ts";
 import { JwtTokenService } from "./infrastructure/JwtTokenService.ts";
 import { PostgresUserRepository } from "./infrastructure/PostgresUserRepository.ts";
 import { ScryptPasswordHasher } from "./infrastructure/ScryptPasswordHasher.ts";
+import { PersistentSession } from './application/PersistentSession.ts';
+import { PostgresPersistentSessionStore } from './infrastructure/PostgresPersistentSessionStore.ts';
 
 export function createUserModule(deps: { db: PrismaClient, events: EventBus, jwtSecret: string }) {
   const users = new PostgresUserRepository(deps.db)
   const hasher = new ScryptPasswordHasher()
   const tokens = new JwtTokenService(deps.jwtSecret)
+  const persistentSession = new PersistentSession(users, new PostgresPersistentSessionStore(deps.db), tokens)
 
   const useCases = {
     registerUser: new RegisterUser(users, hasher, deps.events),
-    authenticateUser: new AuthenticateUser(users, hasher, tokens),
+    authenticateUser: new AuthenticateUser(users, hasher, tokens, persistentSession),
+    persistentSession,
     getUserProfile: new GetUserProfile(users),
     updateUserProfile: new UpdateUserProfile(users, deps.events),
     changePassword: new ChangePassword(users, hasher, deps.events),
