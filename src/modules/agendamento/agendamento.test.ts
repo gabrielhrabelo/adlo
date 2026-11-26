@@ -14,6 +14,12 @@ import {
   ReferenciaNaoEncontradaError, TransicaoDeStatusInvalidaError,
 } from "./domain/errors.ts";
 import { corpo } from "./infrastructure/notificadores.ts";
+import Fastify from 'fastify';
+import { agendamentoRoutes } from './infrastructure/http/agendamentoRoutes.ts';
+import { ConsultarAgendamento } from './application/ConsultarAgendamento.ts';
+import { ExcluirAgendamento } from './application/ExcluirAgendamento.ts';
+import { toAgendamentoDTO } from './application/dto.ts';
+import { errorHandler } from '../../shared/infrastructure/http/errorHandler.ts';
 
 const AGORA = new Date('2026-10-15T12:00:00.000Z')
 const clock: Clock = () => AGORA
@@ -166,6 +172,54 @@ describe('casos de uso de agendamento', () => {
     await incluir()
 
     assert.equal(repo.rows.size, 2)
+  })
+
+  it('permite editar a descrição de um agendamento antigo sem alterar sua data', async () => {
+    const original = await incluir()
+    const alterar = new AlterarAgendamento(repo, verificador, referencias, events, () => em(10))
+    const updated = await alterar.execute({ id: original.id, titulo: 'Descrição corrigida' })
+    assert.equal(updated.dataHora, original.dataHora)
+    assert.equal(updated.titulo, 'Descrição corrigida')
+  })
+
+  it('edita e conclui pela API, mantém a conclusão e libera o horário', async () => {
+    const app = Fastify()
+    app.decorateRequest('userId', 'u1')
+    app.setErrorHandler(errorHandler)
+    await app.register(agendamentoRoutes({
+      incluirAgendamento: new IncluirAgendamento(repo, verificador, referencias, events, clock),
+      alterarAgendamento: new AlterarAgendamento(repo, verificador, referencias, events, clock),
+      alterarStatus: new AlterarStatusDoAgendamento(repo, events, clock),
+      excluirAgendamento: new ExcluirAgendamento(repo, events),
+      consultarAgendamento: new ConsultarAgendamento({
+        listar: async () => ({ items: [], total: 0, page: 1, pageSize: 100 }),
+        detalhar: async id => {
+          const item = await repo.findById(id)
+          return item ? { ...toAgendamentoDTO(item), cliente: { id: item.clienteId, nome: 'Maria' }, responsavel: { id: 'u1', nome: 'Ana' }, processo: null, atrasado: false } : null
+        },
+        alertas: async () => ({ geradoEm: AGORA.toISOString(), atrasados: [], proximos: [] }),
+      }, verificador, clock),
+    }))
+    try {
+      const created = await app.inject({ method: 'POST', url: '/agendamentos', payload: { clienteId: 'cli-1', titulo: 'Reunião', tipo: 'COMPROMISSO', dataHora: em(5).toISOString() } })
+      assert.equal(created.statusCode, 201)
+      const url = `/agendamentos/${created.json().id}`
+      const updated = await app.inject({ method: 'PATCH', url, payload: { titulo: 'Audiência remarcada', tipo: 'AUDIENCIA', processoId: 'proc-1', dataHora: em(7).toISOString() } })
+      assert.equal(updated.statusCode, 200)
+      assert.equal(updated.json().processoId, 'proc-1')
+      assert.equal(updated.json().dataHora, em(7).toISOString())
+      const finished = await app.inject({ method: 'POST', url: `${url}/concluir` })
+      assert.equal(finished.statusCode, 200)
+      assert.equal(finished.json().status, 'CONCLUIDO')
+      assert.equal(finished.json().concluidoEm, AGORA.toISOString())
+      const detail = await app.inject({ method: 'GET', url })
+      assert.equal(detail.json().status, 'CONCLUIDO')
+      assert.equal(detail.json().titulo, 'Audiência remarcada')
+      assert.equal((await app.inject({ method: 'PATCH', url, payload: { titulo: 'Não pode alterar' } })).statusCode, 409)
+      assert.equal((await app.inject({ method: 'POST', url: `${url}/concluir` })).statusCode, 409)
+      const another = await app.inject({ method: 'POST', url: '/agendamentos', payload: { clienteId: 'cli-1', titulo: 'Outra reunião', dataHora: em(7).toISOString() } })
+      assert.equal(another.statusCode, 201)
+    } finally { await app.close() }
   })
 })
 

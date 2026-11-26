@@ -236,3 +236,12 @@ body,.app-shell,.login-screen,.loading-screen,.main-area,.page-content{backgroun
 @media(max-width:760px){.board-rename-form{flex-wrap:wrap}.board-rename-form>label{flex-basis:100%}.settings-columns-heading{flex-wrap:wrap}.settings-column-summary{padding:8px}.settings-column-actions{gap:0}.settings-column-actions .icon-button{width:28px}.board-settings-dialog{padding:20px}}
 
 .appointment-process-types{display:flex;flex-wrap:wrap;gap:5px}
+.appointment-status{gap:5px;white-space:nowrap}
+.appointment-completed{background:#ededed;color:#444}
+.appointment-row-actions{display:flex;justify-content:flex-end;gap:4px}
+.appointment-row-actions .icon-button{margin:0;flex:none}
+.appointment-actions{width:100px}
+.appointment-action-error{margin:0 0 16px}
+.appointment-fields input[readonly]{color:#737373;background:#fafafa}
+.appointments-page .appointment-row-actions button:disabled{opacity:.35;cursor:default}
+@media(max-width:760px){.appointments-page .table-scroll table{min-width:890px}.appointments-page .appointment-actions{position:sticky;right:0;background:#fff}.appointments-page th:last-child{position:sticky;right:0;background:#fafafa}}

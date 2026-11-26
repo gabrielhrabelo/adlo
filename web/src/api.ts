@@ -115,11 +115,21 @@ export interface ProcessoEdicao {
   tribunal: string | null
 }
 
+export type AgendamentoStatus = 'PENDENTE' | 'CONFIRMADO' | 'CONCLUIDO' | 'CANCELADO'
+
+export interface AgendamentoInput {
+  processoId: string | null
+  titulo: string
+  tipo: 'AUDIENCIA' | 'COMPROMISSO' | 'PRAZO'
+  dataHora?: string
+}
+
 export interface AgendamentoItem {
   id: string
   processoId?: string | null
   titulo: string
   tipo: 'AUDIENCIA' | 'COMPROMISSO' | 'PRAZO'
+  status: AgendamentoStatus
   dataHora: string
   createdAt: string
   cliente: { id: string; nome: string }
@@ -227,7 +237,11 @@ export const api = {
   appointments: (token: string, usuarioId: string) => allPages<AgendamentoItem>(`/agendamentos?usuarioId=${encodeURIComponent(usuarioId)}`, token),
   appointmentClients: (token: string, usuarioId: string) => allPages<ClienteResumo>(`/clientes?ativo=true&usuarioId=${encodeURIComponent(usuarioId)}&ordenarPor=nome`, token),
   appointmentProcesses: (token: string) => allPages<ProcessoListItem>('/processos?incluirArquivados=true&ordenarPor=dataAbertura', token),
-  createAppointment: (token: string, input: { clienteId: string; processoId: string | null; titulo: string; tipo: 'AUDIENCIA' | 'COMPROMISSO'; dataHora: string }) => request<{ id: string }>('/agendamentos', token, {
+  updateAppointment: (token: string, id: string, input: AgendamentoInput) => request<{ id: string }>(`/agendamentos/${encodeURIComponent(id)}`, token, {
+    method: 'PATCH', body: JSON.stringify(input),
+  }),
+  completeAppointment: (token: string, id: string) => request<{ status: AgendamentoStatus }>(`/agendamentos/${encodeURIComponent(id)}/concluir`, token, { method: 'POST' }),
+  createAppointment: (token: string, input: AgendamentoInput & { clienteId: string; dataHora: string }) => request<{ id: string }>('/agendamentos', token, {
     method: 'POST', body: JSON.stringify(input),
   }),
   login: (email: string, senha: string) => request<StoredSession>('/auth/login', undefined, {

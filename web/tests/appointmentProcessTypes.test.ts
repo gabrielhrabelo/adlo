@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { appointmentProcessTypes } from '../src/appointmentProcessTypes.ts'
 import type { AgendamentoItem, ProcessoListItem } from '../src/api.ts'
 
-const appointment: AgendamentoItem = { id: 'a1', titulo: 'Reunião', tipo: 'COMPROMISSO', dataHora: '2026-12-01T10:00:00Z', createdAt: '2026-11-26T10:00:00Z', cliente: { id: 'c1', nome: 'Maria' }, processo: { id: 'p1', titulo: 'Benefício', area: 'INSS' } }
+const appointment: AgendamentoItem = { id: 'a1', titulo: 'Reunião', tipo: 'COMPROMISSO', status: 'PENDENTE', dataHora: '2026-12-01T10:00:00Z', createdAt: '2026-11-26T10:00:00Z', cliente: { id: 'c1', nome: 'Maria' }, processo: { id: 'p1', titulo: 'Benefício', area: 'INSS' } }
 const process: ProcessoListItem = { id: 'p1', clienteId: 'c1', titulo: 'Benefício', numeroProcesso: null, area: 'INSS', status: 'TRIAGEM', cliente: appointment.cliente }
 
 test('prioriza a área do processo vinculado ao agendamento', () => {
