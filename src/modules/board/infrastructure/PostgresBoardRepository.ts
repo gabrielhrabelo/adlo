@@ -15,7 +15,7 @@ export class PostgresBoardRepository implements BoardRepository {
   }
 
   async save(board: Board): Promise<void> {
-    const colunas = board.colunas.map(c => ({ id: c.id, boardId: board.id, nome: c.nome, ordem: c.ordem, status: c.status }))
+    const colunas = board.colunas.map(c => ({ id: c.id, boardId: board.id, nome: c.nome, cor: c.cor, ordem: c.ordem, status: c.status }))
     const cards = board.cards.map(c => ({ id: c.id, colunaId: c.colunaId, processoId: c.processoId, titulo: c.titulo, ordem: c.ordem }))
 
     try {
@@ -81,7 +81,7 @@ function toDomain(row: BoardRow): Board {
     id: row.id,
     usuarioId: row.usuarioId,
     nome: row.nome,
-    colunas: row.colunas.map(c => ({ id: c.id, nome: c.nome, ordem: c.ordem, status: c.status })),
+    colunas: row.colunas.map(c => ({ id: c.id, nome: c.nome, cor: c.cor, ordem: c.ordem, status: c.status })),
     cards: row.colunas.flatMap(c => c.cards.map(card => ({
       id: card.id,
       colunaId: card.colunaId,

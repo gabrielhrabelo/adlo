@@ -235,6 +235,7 @@ model Coluna {
   id      String            @id @default(uuid(7))
   boardId String
   nome    String
+  cor     String            @default("#6b7280") @db.VarChar(7)
   ordem   Int
   // Status aplicado ao processo quando o card é movido para esta coluna (RF17)
   status  StatusDoProcesso?

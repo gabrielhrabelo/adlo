@@ -34,6 +34,7 @@ export interface BoardDetalheDTO {
     id: string
     nome: string
     ordem: number
+    cor: string
     status: StatusDoProcesso | null
     cards: CardDetalheDTO[]
   }[]

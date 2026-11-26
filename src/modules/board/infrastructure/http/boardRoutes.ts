@@ -19,6 +19,7 @@ const statusDaColuna = { anyOf: [{ type: 'string', enum: STATUS_DO_PROCESSO }, {
 
 const colunaProperties = {
   nome: { type: 'string', minLength: 1, maxLength: 60 },
+  cor: { type: 'string', pattern: '^#[0-9a-fA-F]{6}$' },
   status: statusDaColuna,
 } as const
 
@@ -31,7 +32,7 @@ const params = (...nomes: string[]) => ({
 export function boardRoutes(useCases: BoardUseCases) {
   return async (app: FastifyInstance) => {
     // Incluir board. Sem colunas, cria uma coluna por etapa do processo
-    app.post<{ Body: { nome: string, colunas?: { nome: string, status?: StatusDoProcesso | null }[] } }>('/boards', {
+    app.post<{ Body: { nome: string, colunas?: { nome: string, cor?: string, status?: StatusDoProcesso | null }[] } }>('/boards', {
       schema: {
         body: {
           type: 'object',
@@ -82,7 +83,7 @@ export function boardRoutes(useCases: BoardUseCases) {
 
     // ---------------------------------------------------------------- colunas
 
-    app.post<{ Params: { id: string }, Body: { nome: string, status?: StatusDoProcesso | null, posicao?: number } }>('/boards/:id/colunas', {
+    app.post<{ Params: { id: string }, Body: { nome: string, cor?: string, status?: StatusDoProcesso | null, posicao?: number } }>('/boards/:id/colunas', {
       schema: {
         params: params('id'),
         body: { type: 'object', required: ['nome'], additionalProperties: false, properties: { ...colunaProperties, posicao } },
@@ -92,7 +93,7 @@ export function boardRoutes(useCases: BoardUseCases) {
       return reply.status(201).send(board)
     })
 
-    app.patch<{ Params: { id: string, colunaId: string }, Body: { nome?: string, status?: StatusDoProcesso | null, posicao?: number } }>('/boards/:id/colunas/:colunaId', {
+    app.patch<{ Params: { id: string, colunaId: string }, Body: { nome?: string, cor?: string, status?: StatusDoProcesso | null, posicao?: number } }>('/boards/:id/colunas/:colunaId', {
       schema: {
         params: params('id', 'colunaId'),
         body: { type: 'object', minProperties: 1, additionalProperties: false, properties: { ...colunaProperties, posicao } },

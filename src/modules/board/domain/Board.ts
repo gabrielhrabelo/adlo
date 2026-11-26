@@ -7,11 +7,13 @@ import { BoardAlterado, BoardCriado, BoardExcluido, CardMovido } from "./events.
 import { COLUNAS_PADRAO, type StatusDoProcesso } from "./StatusDoProcesso.ts"
 
 export const MAXIMO_DE_COLUNAS = 20
+export const COR_PADRAO_COLUNA = '#6b7280'
 
 export interface Coluna {
   id: string
   nome: string
   ordem: number
+  cor: string
   // Status aplicado ao processo quando um card é movido para esta coluna (RF17)
   status: StatusDoProcesso | null
 }
@@ -35,6 +37,7 @@ export interface BoardProps {
 
 export interface DadosDaColuna {
   nome: string
+  cor?: string
   status?: StatusDoProcesso | null
 }
 
@@ -93,6 +96,7 @@ export class Board extends AggregateRoot {
       id: randomUUID(),
       nome: Board.validarNomeDaColuna(input.nome),
       ordem: 0,
+      cor: Board.validarCorDaColuna(input.cor ?? COR_PADRAO_COLUNA),
       status: this.validarStatusDaColuna(input.status ?? null),
     }
 
@@ -102,10 +106,11 @@ export class Board extends AggregateRoot {
     return coluna
   }
 
-  alterarColuna(colunaId: string, input: { nome?: string, status?: StatusDoProcesso | null, posicao?: number }): void {
+  alterarColuna(colunaId: string, input: { nome?: string, cor?: string, status?: StatusDoProcesso | null, posicao?: number }): void {
     const coluna = this.coluna(colunaId)
 
     if (input.nome !== undefined) coluna.nome = Board.validarNomeDaColuna(input.nome)
+    if (input.cor !== undefined) coluna.cor = Board.validarCorDaColuna(input.cor)
     if (input.status !== undefined) coluna.status = this.validarStatusDaColuna(input.status, colunaId)
     if (input.posicao !== undefined) {
       remover(this.props.colunas, coluna)
@@ -225,6 +230,11 @@ export class Board extends AggregateRoot {
       throw new BoardInvalidoError(`Já existe uma coluna vinculada ao status ${status}`)
     }
     return status
+  }
+
+  private static validarCorDaColuna(raw: string): string {
+    if (!/^#[0-9a-f]{6}$/i.test(raw)) throw new BoardInvalidoError('A cor da coluna precisa ser hexadecimal no formato #RRGGBB')
+    return raw.toLowerCase()
   }
 
   private static validarNome(raw: string): string {

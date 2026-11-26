@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
+import Fastify from "fastify";
 import { InMemoryEventBus } from "../../shared/infrastructure/InMemoryEventBus.ts";
 import { ManterBoard } from "./application/ManterBoard.ts";
 import { ManterCards } from "./application/ManterCards.ts";
 import { ManterColunas } from "./application/ManterColunas.ts";
+import { ConsultarBoard } from "./application/ConsultarBoard.ts";
+import { boardRoutes } from "./infrastructure/http/boardRoutes.ts";
 import type { ProcessosDoBoard } from "./application/ports.ts";
 import { SincronizarCardsDoProcesso } from "./application/SincronizarCardsDoProcesso.ts";
-import { Board, MAXIMO_DE_COLUNAS } from "./domain/Board.ts";
+import { Board, COR_PADRAO_COLUNA, MAXIMO_DE_COLUNAS } from "./domain/Board.ts";
 import type { BoardRepository } from "./domain/BoardRepository.ts";
 import {
   BoardInvalidoError, BoardNotFoundError, CardNotFoundError, ColunaComCardsError, ColunaNotFoundError,
@@ -79,6 +82,22 @@ describe('Board', () => {
     assert.throws(() => board.alterarColuna(board.colunas[0]!.id, { status: 'CONCLUIDO' }), BoardInvalidoError)
     // A própria coluna pode manter o seu status
     assert.doesNotThrow(() => board.alterarColuna(board.colunas[1]!.id, { status: 'CONCLUIDO', nome: 'Concluídos' }))
+  })
+
+  it('valida, normaliza e mantém a cor ao reordenar colunas', () => {
+    const board = Board.criar({ usuarioId: 'u1', nome: 'Kanban', colunas: [{ nome: 'Entrada', cor: '#EF4444' }, { nome: 'Análise' }] })
+    const entrada = board.colunas[0]!
+    assert.equal(entrada.cor, '#ef4444')
+    assert.equal(board.colunas[1]?.cor, COR_PADRAO_COLUNA)
+    for (const cor of ['red', '#fff', '#12345678', 'url(test)', '']) {
+      assert.throws(() => board.incluirColuna({ nome: 'Inválida', cor }), BoardInvalidoError)
+      assert.throws(() => board.alterarColuna(entrada.id, { cor }), BoardInvalidoError)
+    }
+    board.alterarColuna(entrada.id, { cor: '#3B82F6', nome: 'Recebidos', posicao: 1 })
+    assert.equal(board.colunas[1]?.id, entrada.id)
+    assert.equal(board.colunas[1]?.cor, '#3b82f6')
+    board.alterarColuna(entrada.id, { nome: 'Nova entrada' })
+    assert.equal(entrada.cor, '#3b82f6')
   })
 
   it('valida nomes e o limite de colunas', () => {
@@ -204,15 +223,51 @@ describe('casos de uso do board', () => {
     const colunas = new ManterColunas(boards, events)
     const { id } = await criarBoard()
 
-    const comArquivados = await colunas.incluir({ boardId: id, nome: 'Arquivados', status: 'ARQUIVADO' })
+    const comArquivados = await colunas.incluir({ boardId: id, nome: 'Arquivados', status: 'ARQUIVADO', cor: '#22C55E' })
     const arquivados = comArquivados.colunas.find(c => c.status === 'ARQUIVADO')!
 
     assert.equal(arquivados.ordem, comArquivados.colunas.length - 1)
-    const renomeado = await colunas.alterar({ boardId: id, colunaId: arquivados.id, nome: 'Arquivo morto', posicao: 0 })
+    assert.equal(arquivados.cor, '#22c55e')
+    const renomeado = await colunas.alterar({ boardId: id, colunaId: arquivados.id, nome: 'Arquivo morto', cor: '#8b5cf6', posicao: 0 })
     assert.equal(renomeado.colunas[0]?.nome, 'Arquivo morto')
+    assert.equal(renomeado.colunas[0]?.cor, '#8b5cf6')
 
     const semColuna = await colunas.excluir({ boardId: id, colunaId: arquivados.id })
     assert.equal(semColuna.colunas.some(c => c.id === arquivados.id), false)
+  })
+
+  it('aceita cores na API de criação e edição e rejeita formatos inválidos', async () => {
+    const app = Fastify()
+    app.decorateRequest('userId', 'u1')
+    await app.register(boardRoutes({
+      manterBoard: new ManterBoard(boards, events),
+      manterColunas: new ManterColunas(boards, events),
+      manterCards: new ManterCards(boards, processos, events),
+      consultarBoard: new ConsultarBoard({
+        listar: async () => [],
+        detalhar: async id => {
+          const board = await boards.findById(id)
+          return board ? { id, nome: board.nome, usuario: { id: 'u1', nome: 'Ana' }, createdAt: board.createdAt.toISOString(), colunas: board.colunas.map(column => ({ ...column, cards: [] })) } : null
+        },
+      }),
+    }))
+    try {
+      const created = await app.inject({ method: 'POST', url: '/boards', payload: { nome: 'Personalizado', colunas: [{ nome: 'Entrada', cor: '#EF4444' }] } })
+      assert.equal(created.statusCode, 201)
+      const board = created.json()
+      assert.equal(board.colunas[0].cor, '#ef4444')
+      const columnUrl = `/boards/${board.id}/colunas/${board.colunas[0].id}`
+      const invalid = await app.inject({ method: 'PATCH', url: columnUrl, payload: { cor: 'red' } })
+      assert.equal(invalid.statusCode, 400)
+      const changed = await app.inject({ method: 'PATCH', url: columnUrl, payload: { cor: '#3B82F6', nome: 'Análise' } })
+      assert.equal(changed.statusCode, 200)
+      assert.equal(changed.json().colunas[0].cor, '#3b82f6')
+      const detail = await app.inject({ method: 'GET', url: `/boards/${board.id}` })
+      assert.equal(detail.json().colunas[0].cor, '#3b82f6')
+      const added = await app.inject({ method: 'POST', url: `/boards/${board.id}/colunas`, payload: { nome: 'Concluídos', cor: '#22c55e' } })
+      assert.equal(added.statusCode, 201)
+      assert.equal(added.json().colunas[1].cor, '#22c55e')
+    } finally { await app.close() }
   })
 
   it('inclui card na coluna do status atual do processo e com título padrão', async () => {

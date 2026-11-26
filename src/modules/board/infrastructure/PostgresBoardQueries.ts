@@ -71,6 +71,7 @@ export class PostgresBoardQueries implements BoardQueries {
       colunas: row.colunas.map(coluna => ({
         id: coluna.id,
         nome: coluna.nome,
+        cor: coluna.cor,
         ordem: coluna.ordem,
         status: coluna.status,
         cards: coluna.cards.map(card => {

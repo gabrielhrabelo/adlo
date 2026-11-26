@@ -12,20 +12,22 @@ export class ManterColunas {
     private readonly events: EventBus
   ) { }
 
-  incluir(input: { boardId: string, nome: string, status?: StatusDoProcesso | null, posicao?: number }) {
+  incluir(input: { boardId: string, nome: string, cor?: string, status?: StatusDoProcesso | null, posicao?: number }) {
     return this.alterarBoard(input.boardId, board => {
       board.incluirColuna({
         nome: input.nome,
+        ...(input.cor !== undefined && { cor: input.cor }),
         ...(input.status !== undefined && { status: input.status }),
         ...(input.posicao !== undefined && { posicao: input.posicao }),
       })
     })
   }
 
-  alterar(input: { boardId: string, colunaId: string, nome?: string, status?: StatusDoProcesso | null, posicao?: number }) {
+  alterar(input: { boardId: string, colunaId: string, nome?: string, cor?: string, status?: StatusDoProcesso | null, posicao?: number }) {
     return this.alterarBoard(input.boardId, board => {
       board.alterarColuna(input.colunaId, {
         ...(input.nome !== undefined && { nome: input.nome }),
+        ...(input.cor !== undefined && { cor: input.cor }),
         ...(input.status !== undefined && { status: input.status }),
         ...(input.posicao !== undefined && { posicao: input.posicao }),
       })

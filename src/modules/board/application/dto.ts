@@ -13,6 +13,7 @@ export interface ColunaDTO {
   id: string
   nome: string
   ordem: number
+  cor: string
   status: StatusDoProcesso | null
   cards: CardDTO[]
 }
@@ -34,6 +35,7 @@ export function toBoardDTO(board: Board): BoardDTO {
       id: coluna.id,
       nome: coluna.nome,
       ordem: coluna.ordem,
+      cor: coluna.cor,
       status: coluna.status,
       cards: board.cards
         .filter(card => card.colunaId === coluna.id)
