@@ -115,12 +115,13 @@ export interface ProcessoEdicao {
 
 export interface AgendamentoItem {
   id: string
+  processoId?: string | null
   titulo: string
   tipo: 'AUDIENCIA' | 'COMPROMISSO' | 'PRAZO'
   dataHora: string
   createdAt: string
   cliente: { id: string; nome: string }
-  processo: { id: string; titulo: string; area: 'INSS' | 'DPVAT' } | null
+  processo: { id: string; titulo: string; area?: 'INSS' | 'DPVAT' } | null
 }
 
 interface Page<T> { items: T[]; total: number }
@@ -194,7 +195,7 @@ export const api = {
   }),
   appointments: (token: string, usuarioId: string) => allPages<AgendamentoItem>(`/agendamentos?usuarioId=${encodeURIComponent(usuarioId)}`, token),
   appointmentClients: (token: string, usuarioId: string) => allPages<ClienteResumo>(`/clientes?ativo=true&usuarioId=${encodeURIComponent(usuarioId)}&ordenarPor=nome`, token),
-  appointmentProcesses: (token: string) => allPages<ProcessoListItem>('/processos?ordenarPor=dataAbertura', token),
+  appointmentProcesses: (token: string) => allPages<ProcessoListItem>('/processos?incluirArquivados=true&ordenarPor=dataAbertura', token),
   createAppointment: (token: string, input: { clienteId: string; processoId: string | null; titulo: string; tipo: 'AUDIENCIA' | 'COMPROMISSO'; dataHora: string }) => request<{ id: string }>('/agendamentos', token, {
     method: 'POST', body: JSON.stringify(input),
   }),

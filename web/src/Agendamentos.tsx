@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { CalendarDays, LoaderCircle, Plus, Search, X } from 'lucide-react'
 import { api, ApiError, type AgendamentoItem, type ClienteResumo, type ProcessoListItem } from './api'
+import { appointmentProcessTypes } from './appointmentProcessTypes'
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
@@ -59,8 +60,9 @@ export function Agendamentos({ token, userId, onUnauthorized, onCreated }: {
     return () => { element?.close(); document.body.style.overflow = previousOverflow }
   }, [open])
 
-  const clientProcesses = processes.filter(process => process.clienteId === clientId)
-  const filtered = items.filter(item => `${item.cliente.nome} ${item.titulo} ${item.processo?.area ?? ''}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')))
+  const clientProcesses = processes.filter(process => process.clienteId === clientId && process.status !== 'ARQUIVADO')
+  const rows = useMemo(() => items.map(item => ({ item, processTypes: appointmentProcessTypes(item, processes) })), [items, processes])
+  const filtered = rows.filter(({ item, processTypes }) => `${item.cliente.nome} ${item.titulo} ${processTypes.areas.join(' ')}`.toLocaleLowerCase('pt-BR').includes(query.trim().toLocaleLowerCase('pt-BR')))
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -91,7 +93,7 @@ export function Agendamentos({ token, userId, onUnauthorized, onCreated }: {
     <div className="list-panel" aria-busy={loading}>
       <div className="list-toolbar"><label className="search-box"><Search size={16}/><input aria-label="Buscar agendamentos" placeholder="Buscar por cliente, motivo ou área" value={query} onChange={event => setQuery(event.target.value)}/></label><span>{filtered.length} {filtered.length === 1 ? 'agendamento' : 'agendamentos'}</span></div>
       {loading ? <div className="board-loading" role="status"><LoaderCircle size={20} className="spin"/> Carregando agendamentos...</div> : !error && <div className="table-scroll"><table><caption className="sr-only">Agendamentos em ordem de data</caption><thead><tr><th scope="col">CLIENTE</th><th scope="col">DATA E HORA</th><th scope="col">TIPO DO PROCESSO</th><th scope="col">MOTIVO</th></tr></thead><tbody>
-        {filtered.map(item => <tr key={item.id}><td><div className="table-person"><span className="table-avatar">{item.cliente.nome.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('')}</span><strong>{item.cliente.nome}</strong></div></td><td><time dateTime={item.dataHora}>{dateFormat.format(new Date(item.dataHora))}<small>{timeFormat.format(new Date(item.dataHora))}</small></time></td><td>{item.processo ? <span className="area-tag">{item.processo.area}</span> : <span className="muted">Sem processo vinculado</span>}</td><td>{item.titulo}</td></tr>)}
+        {filtered.map(({ item, processTypes }) => <tr key={item.id}><td><strong>{item.cliente.nome}</strong></td><td><time dateTime={item.dataHora}>{dateFormat.format(new Date(item.dataHora))}<small>{timeFormat.format(new Date(item.dataHora))}</small></time></td><td>{processTypes.areas.length ? <><div className="appointment-process-types">{processTypes.areas.map(area => <span key={area} className="area-tag">{area}</span>)}</div>{processTypes.fromClient && <small>Processos do cliente</small>}</> : <span className="muted">{processTypes.emptyLabel}</span>}</td><td>{item.titulo}</td></tr>)}
         {!filtered.length && <tr><td colSpan={4} className="table-empty"><CalendarDays size={24} aria-hidden="true"/><p>{query.trim() ? 'Nenhum agendamento encontrado para esta busca.' : 'Nenhum agendamento cadastrado ainda.'}</p>{!query.trim() && <small>Use “Novo agendamento” para agendar uma audiência ou reunião.</small>}</td></tr>}
       </tbody></table></div>}
     </div>
@@ -105,12 +107,12 @@ export function Agendamentos({ token, userId, onUnauthorized, onCreated }: {
         <label>Cliente<select autoFocus required value={clientId} onChange={event => {
           const id = event.target.value
           setClientId(id)
-          const options = processes.filter(process => process.clienteId === id)
+          const options = processes.filter(process => process.clienteId === id && process.status !== 'ARQUIVADO')
           setProcessId(options.length === 1 ? options[0]?.id ?? '' : '')
           setFormError('')
         }}><option value="" disabled>Selecione um cliente</option>{clients.map(client => <option key={client.id} value={client.id}>{client.nome}</option>)}</select></label>
         {clientProcesses.length > 0 && <label>Processo<select required value={processId} onChange={event => setProcessId(event.target.value)}><option value="" disabled>Selecione um processo</option>{clientProcesses.map(process => <option key={process.id} value={process.id}>{process.area} · {process.titulo}{process.numeroProcesso ? ` · ${process.numeroProcesso}` : ''}</option>)}</select></label>}
-        {clientId && !clientProcesses.length && <p className="appointment-hint">Este cliente ainda não tem processos. O agendamento será vinculado apenas ao cliente.</p>}
+        {clientId && !clientProcesses.length && <p className="appointment-hint">Este cliente não tem processos ativos. O agendamento será vinculado apenas ao cliente.</p>}
         <label>Motivo<select value={reason} onChange={event => setReason(event.target.value as typeof reason)}><option value="AUDIENCIA">Audiência</option><option value="COMPROMISSO">Reunião</option></select></label>
         <div className="appointment-datetime"><label>Data<input required type="date" value={date} onChange={event => setDate(event.target.value)}/></label><label>Horário<input required type="time" value={time} onChange={event => setTime(event.target.value)}/></label></div>
       </fieldset>
