@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Agendamentos } from './Agendamentos'
 import { api, ApiError, type BoardDetail, type BoardSummary, type ClienteResumo, type ProcessoListItem, type UserProfile } from './api'
 import { BriefcaseBusiness, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, FileText, LayoutGrid, LoaderCircle, LogOut, Menu, MoreHorizontal, Plus, RefreshCw, Search, SlidersHorizontal, Users, X, PanelLeftClose, PanelLeftOpen, GripVertical } from 'lucide-react'
 
@@ -17,7 +18,7 @@ function App() {
   const [board, setBoard] = useState<BoardDetail | null>(null)
   const [clients, setClients] = useState<ClienteResumo[]>([])
   const [processes, setProcesses] = useState<ProcessoListItem[]>([])
-  const [page, setPage] = useState<'kanban' | 'processes' | 'clients'>('kanban')
+  const [page, setPage] = useState<'kanban' | 'processes' | 'clients' | 'appointments'>('kanban')
   const [listQuery, setListQuery] = useState('')
   const [workspaceLoading, setWorkspaceLoading] = useState(false)
   const [boardLoading, setBoardLoading] = useState(false)
@@ -303,7 +304,7 @@ function App() {
         <button className={`nav-item ${page==='kanban'?'active':''}`} aria-current={page==='kanban'?'page':undefined} onClick={()=>{setPage('kanban');setMobileNav(false)}}><LayoutGrid size={18}/><span>Quadro</span></button>
         <button className={`nav-item ${page==='processes'?'active':''}`} aria-current={page==='processes'?'page':undefined} onClick={()=>{setPage('processes');setMobileNav(false)}}><BriefcaseBusiness size={18}/><span>Processos</span></button>
         <button className={`nav-item ${page==='clients'?'active':''}`} aria-current={page==='clients'?'page':undefined} onClick={()=>{setPage('clients');setMobileNav(false)}}><Users size={18}/><span>Clientes</span></button>
-        <span className="nav-item unavailable" aria-disabled="true"><CalendarDays size={18}/><span>Agendamento</span></span>
+        <button className={`nav-item ${page==='appointments'?'active':''}`} aria-current={page==='appointments'?'page':undefined} onClick={()=>{setPage('appointments');setMobileNav(false)}}><CalendarDays size={18}/><span>Agendamentos</span></button>
       </nav>
       <div className="sidebar-bottom"><button className="nav-item nav-logout" onClick={()=>setNotice('Peça ajuda ao responsável pelo escritório.')}><CircleHelp size={18}/><span>Central de ajuda</span></button><button className="nav-item nav-logout" onClick={logout}><LogOut size={18}/><span>Sair da conta</span></button><div className="profile"><div className="avatar avatar-profile">{initials(profile?.nome ?? '')}</div><div className="profile-copy"><strong>{profile?.nome}</strong><span>{profile?.email}</span></div></div></div>
       {!sidebarCollapsed && <button className="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionar menu lateral" title="Arraste para redimensionar" onKeyDown={event=>{if(event.key==='ArrowLeft')setSidebarWidth(value=>Math.max(220,value-12));if(event.key==='ArrowRight')setSidebarWidth(value=>Math.min(340,value+12))}} onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);const startX=event.clientX;const startWidth=sidebarWidth;const move=(e:PointerEvent)=>setSidebarWidth(Math.max(220,Math.min(340,startWidth+e.clientX-startX)));const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop)};window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop,{once:true})}}><GripVertical size={14}/></button>}
@@ -313,7 +314,7 @@ function App() {
     <main className="main-area" id="kanban" style={{marginLeft:sidebarCollapsed?72:sidebarWidth}}>
       <section className="page-content">
         {pageError && page!=='kanban' && <div className="page-error" role="alert"><span>{pageError}</span><button className="secondary-button" onClick={refresh}>Tentar novamente</button></div>}
-        {page === 'clients' ? <>
+        {page === 'appointments' ? profile && <Agendamentos token={token} userId={profile.id} onUnauthorized={logout} onCreated={()=>{setNotice('Agendamento criado com sucesso');refresh()}}/> : page === 'clients' ? <>
           <div className="page-heading"><div><div className="eyebrow">ESCRITÓRIO</div><h1>Clientes</h1><p className="subtitle">Cadastro e contatos dos clientes do escritório.</p></div><button className="primary-button" onClick={()=>{setClientName('');setClientEmail('');setClientPhone('');setModal('client')}}><Plus size={17}/> Novo cliente</button></div>
           <div className="list-panel"><div className="list-toolbar"><label className="search-box"><Search size={16}/><input aria-label="Buscar clientes" placeholder="Buscar por nome ou e-mail" value={listQuery} onChange={event=>setListQuery(event.target.value)}/></label><span>{clients.filter(c=>`${c.nome} ${c.email??''}`.toLocaleLowerCase('pt-BR').includes(listQuery.toLocaleLowerCase('pt-BR'))).length} clientes</span></div><div className="table-scroll"><table><thead><tr><th>CLIENTE</th><th>CPF / CNPJ</th><th>CONTATO</th><th>PROCESSOS</th><th>SITUAÇÃO</th></tr></thead><tbody>{clients.filter(c=>`${c.nome} ${c.email??''} ${c.cpfCnpj??''}`.toLocaleLowerCase('pt-BR').includes(listQuery.toLocaleLowerCase('pt-BR'))).map(c=><tr key={c.id}><td><div className="table-person"><span className="table-avatar">{initials(c.nome)}</span><strong>{c.nome}</strong></div></td><td>{c.cpfCnpj||'—'}</td><td>{c.email||c.telefonePrincipal||'—'}</td><td>{c.totalProcessos??0}</td><td><span className={`status-pill ${c.ativo?'':'inactive'}`}>{c.ativo?'Ativo':'Inativo'}</span></td></tr>)}{clients.length===0&&<tr><td colSpan={5} className="table-empty">Nenhum cliente cadastrado ainda.</td></tr>}</tbody></table></div></div>
         </> : page === 'processes' ? <>
