@@ -3,7 +3,7 @@ import { Agendamentos } from './Agendamentos'
 import { EditarCadastro, type CadastroEmEdicao } from './EditarCadastro'
 import { isValidNumeroProcesso } from './validation'
 import { api, ApiError, type BoardDetail, type BoardSummary, type ClienteResumo, type ProcessoListItem, type UserProfile } from './api'
-import { BriefcaseBusiness, CalendarDays, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, FileText, LayoutGrid, LoaderCircle, LogOut, Menu, MoreHorizontal, Plus, Pencil, RefreshCw, Search, SlidersHorizontal, Users, X, PanelLeftClose, PanelLeftOpen, GripVertical } from 'lucide-react'
+import { BriefcaseBusiness, CalendarDays, Check, ChevronRight, Clock3, FileText, LayoutGrid, LoaderCircle, LogOut, Menu, MoreHorizontal, Plus, Pencil, RefreshCw, Search, SlidersHorizontal, Users, X, PanelLeftClose, PanelLeftOpen, GripVertical } from 'lucide-react'
 
 const API_TOKEN_KEY = 'adlo.accessToken'
 const columnColors = ['#6b7280', '#4b5563', '#9ca3af', '#374151', '#737373', '#525252', '#a3a3a3']
@@ -301,7 +301,6 @@ function App() {
   return <div className="app-shell">
     <aside className={`sidebar ${mobileNav ? 'sidebar-open' : ''} ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`} style={{width:sidebarCollapsed?72:sidebarWidth}}>
       <div className="sidebar-header"><a className="brand" href="#kanban" aria-label="ADLO, início"><span>adlo<span className="brand-dot">.</span></span></a><button className="sidebar-toggle" aria-label={sidebarCollapsed?'Expandir menu lateral':'Recolher menu lateral'} title={sidebarCollapsed?'Expandir menu':'Recolher menu'} onClick={()=>setSidebarCollapsed(value=>!value)}>{sidebarCollapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button></div>
-      <div className="workspace"><div className="workspace-copy"><strong>{profile?.nome ?? 'Meu escritório'}</strong><span>{profile?.papel === 'ADVOGADO' ? 'Advogado' : profile?.papel === 'ESTAGIARIO' ? 'Estagiário' : 'Administrativo'}</span></div><ChevronDown size={15} className="muted"/></div>
       <div className="nav-label">ESCRITÓRIO</div>
       <nav className="side-nav" aria-label="Navegação principal">
         <button className={`nav-item ${page==='kanban'?'active':''}`} aria-current={page==='kanban'?'page':undefined} onClick={()=>{setPage('kanban');setMobileNav(false)}}><LayoutGrid size={18}/><span>Quadro</span></button>
@@ -309,7 +308,7 @@ function App() {
         <button className={`nav-item ${page==='clients'?'active':''}`} aria-current={page==='clients'?'page':undefined} onClick={()=>{setPage('clients');setMobileNav(false)}}><Users size={18}/><span>Clientes</span></button>
         <button className={`nav-item ${page==='appointments'?'active':''}`} aria-current={page==='appointments'?'page':undefined} onClick={()=>{setPage('appointments');setMobileNav(false)}}><CalendarDays size={18}/><span>Agendamentos</span></button>
       </nav>
-      <div className="sidebar-bottom"><button className="nav-item nav-logout" onClick={()=>setNotice('Peça ajuda ao responsável pelo escritório.')}><CircleHelp size={18}/><span>Central de ajuda</span></button><button className="nav-item nav-logout" onClick={logout}><LogOut size={18}/><span>Sair da conta</span></button><div className="profile"><div className="avatar avatar-profile">{initials(profile?.nome ?? '')}</div><div className="profile-copy"><strong>{profile?.nome}</strong><span>{profile?.email}</span></div></div></div>
+      <div className="sidebar-bottom"><button className="nav-item nav-logout" onClick={logout}><LogOut size={18}/><span>Sair da conta</span></button><div className="profile"><div className="avatar avatar-profile">{initials(profile?.nome ?? '')}</div><div className="profile-copy"><strong>{profile?.nome}</strong><span>{profile?.email}</span></div></div></div>
       {!sidebarCollapsed && <button className="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Redimensionar menu lateral" title="Arraste para redimensionar" onKeyDown={event=>{if(event.key==='ArrowLeft')setSidebarWidth(value=>Math.max(220,value-12));if(event.key==='ArrowRight')setSidebarWidth(value=>Math.min(340,value+12))}} onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);const startX=event.clientX;const startWidth=sidebarWidth;const move=(e:PointerEvent)=>setSidebarWidth(Math.max(220,Math.min(340,startWidth+e.clientX-startX)));const stop=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',stop)};window.addEventListener('pointermove',move);window.addEventListener('pointerup',stop,{once:true})}}><GripVertical size={14}/></button>}
     </aside>
     {mobileNav && <button className="nav-scrim" aria-label="Fechar navegação" onClick={() => setMobileNav(false)}/>}
