@@ -33,7 +33,22 @@ export interface BoardCard {
 export interface BoardDetail {
   id: string
   nome: string
-  colunas: { id: string; nome: string; ordem: number; status: string | null; cards: BoardCard[] }[]
+  colunas: BoardColumn[]
+}
+
+export interface BoardColumn {
+  id: string
+  nome: string
+  cor: string
+  ordem: number
+  status: string | null
+  cards: BoardCard[]
+}
+
+export interface BoardColumnInput {
+  nome: string
+  cor: string
+  status: string | null
 }
 
 export interface ProcessoResumo {
@@ -151,6 +166,10 @@ async function request<T>(path: string, token?: string, init: RequestInit = {}):
 }
 
 export const api = {
+  renameBoard: (token: string, id: string, nome: string) => request<unknown>(`/boards/${encodeURIComponent(id)}`, token, { method: 'PATCH', body: JSON.stringify({ nome }) }),
+  createColumn: (token: string, boardId: string, input: BoardColumnInput) => request<unknown>(`/boards/${encodeURIComponent(boardId)}/colunas`, token, { method: 'POST', body: JSON.stringify(input) }),
+  updateColumn: (token: string, boardId: string, columnId: string, input: Partial<BoardColumnInput> & { posicao?: number }) => request<unknown>(`/boards/${encodeURIComponent(boardId)}/colunas/${encodeURIComponent(columnId)}`, token, { method: 'PATCH', body: JSON.stringify(input) }),
+  deleteColumn: (token: string, boardId: string, columnId: string) => request<unknown>(`/boards/${encodeURIComponent(boardId)}/colunas/${encodeURIComponent(columnId)}`, token, { method: 'DELETE' }),
   clientDocuments: (token: string, id: string) => allPages<DocumentoItem>(`/clientes/${encodeURIComponent(id)}/documentos`, token),
   uploadDocument: (token: string, id: string, file: File) => {
     const body = new FormData()
