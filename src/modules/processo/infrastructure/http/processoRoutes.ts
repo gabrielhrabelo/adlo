@@ -20,7 +20,7 @@ interface ProcessoUseCases {
 const nullableString = (maxLength: number) => ({ type: ['string', 'null'], maxLength }) as const
 
 const processoProperties = {
-  numeroProcesso: nullableString(25),
+  numeroProcesso: nullableString(100),
   titulo: { type: 'string', minLength: 3, maxLength: 200 },
   area: { type: 'string', enum: AREAS },
   tribunal: nullableString(120),

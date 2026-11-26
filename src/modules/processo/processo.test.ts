@@ -13,6 +13,10 @@ import {
 import { NumeroProcesso } from "./domain/NumeroProcesso.ts";
 import { Processo } from "./domain/Processo.ts";
 import type { ProcessoRepository } from "./domain/ProcessoRepository.ts";
+import Fastify from 'fastify';
+import { processoRoutes } from './infrastructure/http/processoRoutes.ts';
+import { ConsultarProcesso } from './application/ConsultarProcesso.ts';
+import { errorHandler } from '../../shared/infrastructure/http/errorHandler.ts';
 
 const NUMERO_1 = '0000001-06.2026.4.01.0001'
 const NUMERO_2 = '5001234-73.2025.8.09.0051'
@@ -53,9 +57,17 @@ describe('NumeroProcesso', () => {
     assert.equal(NumeroProcesso.create(NUMERO_2.replace(/\D/g, '')).value, NUMERO_2)
   })
 
-  it('rejeita dígito verificador errado e tamanho inválido', () => {
-    assert.throws(() => NumeroProcesso.create('0000001-07.2026.4.01.0001'), NumeroProcessoInvalidoError)
-    assert.throws(() => NumeroProcesso.create('123'), NumeroProcessoInvalidoError)
+  it('aceita identificadores curtos, administrativos e CNJ sem validar o dígito', () => {
+    for (const value of ['123', 'NB 123.456.789-0', 'DPVAT/2026/1234', '0000001-07.2026.4.01.0001', 'PROTOCOLO-ABC-2026']) {
+      assert.equal(NumeroProcesso.create(`  ${value}  `).value, value)
+    }
+  })
+
+  it('limita o tamanho e rejeita campos vazios e caracteres de controle', () => {
+    assert.equal(NumeroProcesso.create('a'.repeat(100)).value.length, 100)
+    for (const value of ['', '   ', 'a'.repeat(101), '123\n456', '123\u0000456']) {
+      assert.throws(() => NumeroProcesso.create(value), NumeroProcessoInvalidoError)
+    }
   })
 })
 
@@ -119,6 +131,35 @@ describe('casos de uso de processo', () => {
       new AtualizarProcesso(processos, events).execute({ id: outro.id, numeroProcesso: NUMERO_1 }),
       NumeroProcessoEmUsoError,
     )
+  })
+
+  it('aceita formatos flexíveis na API de cadastro e edição mantendo a unicidade', async () => {
+    const app = Fastify()
+    app.setErrorHandler(errorHandler)
+    await app.register(processoRoutes({
+      cadastrarProcesso: new CadastrarProcesso(processos, clientes, events),
+      atualizarProcesso: new AtualizarProcesso(processos, events),
+      alterarStatus: new AlterarStatusDoProcesso(processos, events),
+      excluirProcesso: new ExcluirProcesso(processos, events),
+      consultarProcesso: new ConsultarProcesso({ listar: async () => ({ items: [], total: 0, page: 1, pageSize: 100 }), detalhar: async () => null }),
+    }))
+    try {
+      const payload = { clienteId: 'cli-ativo', titulo: 'Benefício', area: 'INSS', numeroProcesso: '123' }
+      const created = await app.inject({ method: 'POST', url: '/processos', payload })
+      assert.equal(created.statusCode, 201)
+      assert.equal(created.json().numeroProcesso, '123')
+      assert.equal((await app.inject({ method: 'POST', url: '/processos', payload })).statusCode, 409)
+      const url = `/processos/${created.json().id}`
+      for (const numeroProcesso of ['NB 123.456.789-0', 'PROTOCOLO/2026/IDENTIFICADOR-ADMINISTRATIVO-123456', '0000001-07.2026.4.01.0001', 'a'.repeat(100)]) {
+        const updated = await app.inject({ method: 'PATCH', url, payload: { numeroProcesso } })
+        assert.equal(updated.statusCode, 200)
+        assert.equal(updated.json().numeroProcesso, numeroProcesso)
+      }
+      assert.equal((await app.inject({ method: 'PATCH', url, payload: { numeroProcesso: 'a'.repeat(101) } })).statusCode, 400)
+      const cleared = await app.inject({ method: 'PATCH', url, payload: { numeroProcesso: null } })
+      assert.equal(cleared.statusCode, 200)
+      assert.equal(cleared.json().numeroProcesso, null)
+    } finally { await app.close() }
   })
 
   it('altera status e falha para processo inexistente', async () => {

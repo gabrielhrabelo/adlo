@@ -85,7 +85,7 @@ export function EditarCadastro({ target, token, onClose, onSaved, onUnauthorized
       if (phone.trim() && digits.length !== 10 && digits.length !== 11) invalid.phone = 'Informe um telefone com DDD e 10 ou 11 dígitos.'
     } else {
       if (process.titulo.trim().length < 3 || process.titulo.trim().length > 200) invalid.title = 'O título precisa ter entre 3 e 200 caracteres.'
-      if (!isValidNumeroProcesso(process.numeroProcesso ?? '')) invalid.number = 'Número de processo inválido. Use o padrão CNJ NNNNNNN-DD.AAAA.J.TR.OOOO.'
+      if (!isValidNumeroProcesso(process.numeroProcesso ?? '')) invalid.number = 'Use até 100 caracteres, sem quebras de linha ou caracteres de controle.'
       const today = new Date().toLocaleDateString('sv-SE')
       if (!process.dataAbertura || process.dataAbertura > today) invalid.date = 'Informe uma data de abertura válida, até hoje.'
     }
@@ -126,7 +126,7 @@ export function EditarCadastro({ target, token, onClose, onSaved, onUnauthorized
             <label>Telefone principal<input type="tel" maxLength={20} value={phone} {...fieldProps('phone')} onChange={event => { setPhone(event.target.value); clearField('phone') }} placeholder="(11) 99999-9999"/>{fieldError('phone')}</label>
           </> : <>
             <label>Nome do processo<input maxLength={200} value={process.titulo} {...fieldProps('title')} onChange={event => { setProcess(current => ({ ...current, titulo: event.target.value })); clearField('title') }}/>{fieldError('title')}</label>
-            <label>Número do processo<input maxLength={25} value={process.numeroProcesso ?? ''} {...fieldProps('number')} onChange={event => { setProcess(current => ({ ...current, numeroProcesso: event.target.value })); clearField('number') }} placeholder="Opcional"/>{fieldError('number')}</label>
+            <label>Número do processo<input maxLength={100} value={process.numeroProcesso ?? ''} {...fieldProps('number')} onChange={event => { setProcess(current => ({ ...current, numeroProcesso: event.target.value })); clearField('number') }} placeholder="Opcional — judicial ou administrativo"/>{fieldError('number')}</label>
             <label>Cliente<input readOnly value={target.tipo === 'process' ? target.item.cliente.nome : ''}/></label>
             <label>Área<select value={process.area} onChange={event => setProcess(current => ({ ...current, area: event.target.value as ProcessoEdicao['area'] }))}><option value="INSS">INSS</option><option value="DPVAT">DPVAT</option></select></label>
             <label>Data de abertura<input type="date" value={process.dataAbertura} {...fieldProps('date')} onChange={event => { setProcess(current => ({ ...current, dataAbertura: event.target.value })); clearField('date') }}/>{fieldError('date')}</label>

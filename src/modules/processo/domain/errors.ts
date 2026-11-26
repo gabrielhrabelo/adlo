@@ -14,7 +14,7 @@ export class ProcessoInvalidoError extends DomainError {
 
 export class NumeroProcessoInvalidoError extends DomainError {
   constructor(value: string) {
-    super(`Número de processo inválido (padrão CNJ NNNNNNN-DD.AAAA.J.TR.OOOO): "${value}"`, 'INVALID_NUMERO_PROCESSO', 'validation')
+    super(`O número do processo deve ter entre 1 e 100 caracteres, sem quebras de linha ou caracteres de controle: "${value}"`, 'INVALID_NUMERO_PROCESSO', 'validation')
   }
 }
 
