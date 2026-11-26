@@ -64,6 +64,12 @@ function App() {
   const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
+    if (token && page === 'clients' && clientRoute) return
+    const titles = { kanban: board?.nome ? `${board.nome} · Quadro` : 'Quadro', processes: 'Processos', clients: 'Clientes', appointments: 'Agendamentos' }
+    document.title = `${token ? titles[page] : 'Entrar'} | ADLO`
+  }, [token, page, clientRoute, board?.nome])
+
+  useEffect(() => {
     const navigate = () => { setPage(readPage()); setClientRoute(readClientRoute()); setMobileNav(false) }
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)

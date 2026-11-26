@@ -32,6 +32,11 @@ export function ClienteDetalhes({ clientId, tab, token, onUnauthorized, onNotice
   const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
+    const section = { documentos: 'Documentos', notas: 'Notas', historico: 'Histórico' }[tab]
+    document.title = error ? 'Cliente indisponível | ADLO' : `${section} · ${data?.client.nome ?? 'Cliente'} | ADLO`
+  }, [tab, data?.client.nome, error])
+
+  useEffect(() => {
     let cancelled = false
     setLoading(true); setError('')
     Promise.all([api.client(token, clientId), api.clientDocuments(token, clientId), api.clientNotes(token, clientId), api.clientProcesses(token, clientId), api.clientAppointments(token, clientId)])
