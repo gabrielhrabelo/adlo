@@ -270,6 +270,7 @@ body,.app-shell,.login-screen,.loading-screen,.main-area,.page-content{backgroun
 .toolbar-actions>.search-box{flex:1 1 206px;min-width:160px;width:auto}
 .toolbar-actions>.area-select,.toolbar-actions>.sort-button{flex:none}
 @media(max-width:760px){
+  .page-heading>div:first-child{flex:1 1 auto}
   .summary-card{height:auto;min-height:69px}
   .sidebar{transition:transform var(--duration-drawer) var(--ease)}
   .sidebar-resizer{display:none}
