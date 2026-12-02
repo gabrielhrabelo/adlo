@@ -4,6 +4,9 @@ Compilação e execução local.
 
 ## Requisitos para compilação manual
 
+O ADLO não vem com instaladores. A instalação do Node.js e do pnpm,
+a compilação e a execução abaixo são feitas pelo terminal.
+
 Para compilar e rodar o backend e o frontend, use Node.js 24 e pnpm
 12.11.2. O pnpm baixa as dependências do registro npm na primeira
 instalação.
@@ -17,9 +20,15 @@ ela se chama `adlo/`.
 
 ## Linux (Bash)
 
-1. Instale o Node.js 24 com npm. Abra o terminal na pasta do código.
+1. Abra o Bash na pasta do código. Use o `curl` para instalar o nvm e,
+   com ele, o Node.js 24. O Node.js já vem com o npm, que instala o pnpm.
 
    ```bash
+   export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+   mkdir -p "$NVM_DIR"
+   curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+   source "$NVM_DIR/nvm.sh"
+   nvm install 24
    npm install --global pnpm@12.11.2
    node --version
    pnpm --version
@@ -74,6 +83,7 @@ ela se chama `adlo/`.
 5. Em outro terminal, abra a pasta do código e rode o frontend compilado.
 
    ```bash
+   nvm use 24
    cd frontend
    pnpm run preview
    ```
@@ -83,9 +93,19 @@ ela se chama `adlo/`.
 
 ## Windows (PowerShell)
 
-1. Instale o Node.js 24 com npm. Abra o PowerShell na pasta do código.
+1. Abra o PowerShell e instale o fnm pelo WinGet.
 
    ```powershell
+   winget install --id Schniz.fnm --exact --source winget
+   ```
+
+   Feche o terminal e abra um novo PowerShell na pasta do código. Ative
+   o fnm, instale o Node.js 24 e use o npm para instalar o pnpm.
+
+   ```powershell
+   fnm env --shell powershell | Out-String | Invoke-Expression
+   fnm install 24
+   fnm use 24
    npm.cmd install --global pnpm@12.11.2
    node --version
    pnpm.cmd --version
@@ -140,6 +160,8 @@ ela se chama `adlo/`.
 5. Em outra janela do PowerShell, abra a pasta do código e rode o frontend compilado.
 
    ```powershell
+   fnm env --shell powershell | Out-String | Invoke-Expression
+   fnm use 24
    Set-Location .\frontend
    pnpm.cmd run preview
    ```
