@@ -1,43 +1,19 @@
 # ADLO
 
-Compilação, execução local e implantação com Docker Compose.
-
-## Docker Compose no EC2
-
-Use Docker com o comando `docker compose` na instância EC2. O Compose
-sobe o PostgreSQL 17, o backend Fastify e o Caddy, que serve o frontend
-por HTTPS. Para executar localmente, siga as instruções de Linux ou Windows abaixo.
-
-1. Em Linux ou no WSL, compile o backend e o frontend e prepare as
-   dependências de produção do backend. A imagem usa `backend/dist/` e
-   `backend/.runtime/node_modules/`. O Caddy serve `frontend/dist/`.
-   Siga os comandos do [guia de implantação no EC2](docs/implantacao-ec2.md)
-   para gerar e transferir esses arquivos.
-2. No EC2, copie o `.env.example` da raiz para `~/crm/.env`. Defina
-   `CRM_HOST` com o Elastic IP, gere três valores independentes com
-   `openssl rand -hex 32` para `POSTGRES_PASSWORD`, `JWT_SECRET` e
-   `DOCUMENTOS_SECRET` e libere as portas TCP 80 e 443 no grupo de segurança.
-3. Inicie os serviços na pasta `~/crm`.
-
-   ```bash
-   docker compose config --quiet
-   docker compose up -d --build --wait
-   docker compose ps
-   ```
-
-   O backend aplica as migrações na inicialização. Em uma instalação nova,
-   crie o primeiro advogado conforme o guia e acesse `https://<elastic-ip>/`.
+Compilação e execução local com PostgreSQL no Docker.
 
 ## Requisitos
 
-Use Node.js 24 e pnpm 12.11.2. A primeira instalação precisa de acesso
-ao registro npm para baixar as dependências. Para iniciar a aplicação,
-use PostgreSQL 17, a versão usada pelo projeto no Docker Compose.
-Você pode compilar o código antes de configurar o banco.
+Para compilar e rodar o backend e o frontend, use Node.js 24 e pnpm
+12.11.2. O pnpm baixa as dependências do registro npm na primeira
+instalação.
 
-Execute os comandos a partir da pasta que contém backend/ e frontend/.
-No ZIP de entrega, essa pasta é `adlo/`.
+Você pode compilar antes de subir o PostgreSQL 17. Para rodar o banco,
+use Docker Engine no Linux ou Docker Desktop em modo de contêineres
+Linux no Windows.
 
+Comece na pasta que contém backend/ e frontend/. No ZIP de entrega,
+ela se chama `adlo/`.
 
 ## Linux (Bash)
 
@@ -64,8 +40,8 @@ No ZIP de entrega, essa pasta é `adlo/`.
    O ponto de entrada do backend é backend/dist/main.js.
    Os arquivos do frontend ficam em frontend/dist/.
 
-3. Para rodar a aplicação, prepare o PostgreSQL conforme a seção
-   "Banco de dados". No mesmo terminal, volte ao backend e crie o .env.
+3. Inicie o [PostgreSQL no Docker](#banco-de-dados-com-docker). No mesmo
+   terminal, volte ao backend e crie o `.env`.
 
    ```bash
    cd ../backend
@@ -74,9 +50,9 @@ No ZIP de entrega, essa pasta é `adlo/`.
    nano .env
    ```
 
-   Ajuste DATABASE_URL com os dados do seu PostgreSQL e preencha
-   JWT_SECRET e DOCUMENTOS_SECRET com os valores gerados. Mantenha
-   PORT=3333 para usar a configuração padrão do frontend.
+   Copie a `DATABASE_URL` indicada na seção do banco e preencha
+   `JWT_SECRET` e `DOCUMENTOS_SECRET` com os valores gerados. Mantenha
+   `PORT=3333` para usar a configuração padrão do frontend.
 
 4. Aplique as migrações com o banco em execução. Em uma instalação nova,
    crie o primeiro usuário advogado com seu nome e e-mail.
@@ -96,15 +72,15 @@ No ZIP de entrega, essa pasta é `adlo/`.
    pnpm start
    ```
 
-5. Abra outro terminal na pasta do código para servir o frontend compilado.
+5. Em outro terminal, abra a pasta do código e rode o frontend compilado.
 
    ```bash
    cd frontend
    pnpm run preview
    ```
 
-   Abra o endereço mostrado pelo Vite, normalmente http://localhost:4173.
-
+   No navegador, acesse o endereço que o Vite mostrar (geralmente
+   `http://localhost:4173`) e entre com o e-mail e a senha que você cadastrou.
 
 ## Windows (PowerShell)
 
@@ -131,8 +107,8 @@ No ZIP de entrega, essa pasta é `adlo/`.
    O ponto de entrada do backend é backend\dist\main.js.
    Os arquivos do frontend ficam em frontend\dist\.
 
-3. Para rodar a aplicação, prepare o PostgreSQL conforme a seção
-   "Banco de dados". No mesmo PowerShell, volte ao backend e crie o .env.
+3. Inicie o [PostgreSQL no Docker](#banco-de-dados-com-docker). No mesmo
+   PowerShell, volte ao backend e crie o `.env`.
 
    ```powershell
    Set-Location ..\backend
@@ -141,9 +117,9 @@ No ZIP de entrega, essa pasta é `adlo/`.
    notepad.exe .env
    ```
 
-   Ajuste DATABASE_URL com os dados do seu PostgreSQL e preencha
-   JWT_SECRET e DOCUMENTOS_SECRET com os valores gerados. Mantenha
-   PORT=3333 para usar a configuração padrão do frontend.
+   Copie a `DATABASE_URL` indicada na seção do banco e preencha
+   `JWT_SECRET` e `DOCUMENTOS_SECRET` com os valores gerados. Mantenha
+   `PORT=3333` para usar a configuração padrão do frontend.
 
 4. Aplique as migrações com o banco em execução. Em uma instalação nova,
    crie o primeiro usuário advogado. Informe o e-mail e a senha no prompt
@@ -163,43 +139,52 @@ No ZIP de entrega, essa pasta é `adlo/`.
    pnpm.cmd start
    ```
 
-5. Abra outro PowerShell na pasta do código para servir o frontend compilado.
+5. Em outra janela do PowerShell, abra a pasta do código e rode o frontend compilado.
 
    ```powershell
    Set-Location .\frontend
    pnpm.cmd run preview
    ```
 
-   Abra o endereço mostrado pelo Vite, normalmente http://localhost:4173.
+   No navegador, acesse o endereço que o Vite mostrar (geralmente
+   `http://localhost:4173`) e entre com o e-mail e a senha que você cadastrou.
 
+## Banco de dados com Docker
 
-## Banco de dados
+Com o Docker em execução, rode este comando no Bash ou no PowerShell. O
+PostgreSQL cria o banco `adlo`, e o Docker publica a porta apenas no seu
+computador. Os dados ficam no volume `adlo-postgres-data`.
 
-Se você já tem um PostgreSQL disponível, use um banco vazio e um usuário
-com permissão para criar tabelas. Para uma instalação local, conecte-se ao
-banco postgres como administrador pelo pgAdmin ou pelo psql e execute
-cada comando separadamente. Troque TROQUE_ESTA_SENHA pela senha da conta
-do banco.
-
-```sql
-CREATE ROLE adlo LOGIN PASSWORD 'TROQUE_ESTA_SENHA';
-CREATE DATABASE adlo OWNER adlo;
+```sh
+docker run -d --name adlo-postgres -p 127.0.0.1:5432:5432 -e POSTGRES_USER=adlo -e POSTGRES_PASSWORD=adlo_local -e POSTGRES_DB=adlo -v adlo-postgres-data:/var/lib/postgresql/data postgres:17
 ```
 
-Para esse exemplo, use a URL abaixo no backend/.env.
+Use a URL abaixo no `backend/.env`.
 
 ```dotenv
-DATABASE_URL=postgresql://adlo:TROQUE_ESTA_SENHA@127.0.0.1:5432/adlo
+DATABASE_URL=postgresql://adlo:adlo_local@127.0.0.1:5432/adlo
 ```
 
-Se a senha tiver caracteres reservados em URLs, como @, # ou %, use a
-forma codificada na URL.
+Se a porta `5432` já estiver em uso, troque o mapeamento por
+`-p 127.0.0.1:5433:5432` e use a porta `5433` em `DATABASE_URL`.
+Se você já tem um PostgreSQL disponível, também pode ajustar essa URL
+para usar um banco vazio e um usuário com permissão para criar tabelas.
 
-Os scripts SQL estão em backend/src/prisma/migrations/. Cada pasta
-de migração contém um arquivo migration.sql. O comando
-pnpm exec prisma migrate deploy, executado em backend, aplica as
-migrações pendentes na ordem registrada pelo Prisma. No PowerShell,
-use pnpm.cmd exec prisma migrate deploy.
+Antes de aplicar as migrações, confirme que o banco está aceitando conexões
+via TCP. Se ainda estiver inicializando, aguarde alguns segundos e repita
+o comando.
+
+```sh
+docker exec adlo-postgres pg_isready -h 127.0.0.1 -U adlo -d adlo
+```
+
+Use `docker stop adlo-postgres` para parar o banco e
+`docker start adlo-postgres` para usar o mesmo contêiner na próxima sessão.
+
+Cada pasta em backend/src/prisma/migrations/ contém um arquivo
+migration.sql. Na pasta backend, rode pnpm exec prisma migrate deploy
+para aplicar as migrações pendentes na ordem que o Prisma registrou.
+No PowerShell, use pnpm.cmd exec prisma migrate deploy.
 
 O esquema fica em backend/src/prisma/schema.prisma e a configuração
 do Prisma fica em backend/prisma.config.ts. A instalação de
