@@ -1,6 +1,32 @@
 # ADLO
 
-Compilação e execução local.
+Compilação, execução local e implantação com Docker Compose.
+
+## Docker Compose no EC2
+
+Use Docker com o comando `docker compose` na instância EC2. O Compose
+sobe o PostgreSQL 17, o backend Fastify e o Caddy, que serve o frontend
+por HTTPS. Para executar localmente, siga as instruções de Linux ou Windows abaixo.
+
+1. Em Linux ou no WSL, compile o backend e o frontend e prepare as
+   dependências de produção do backend. A imagem usa `backend/dist/` e
+   `backend/.runtime/node_modules/`. O Caddy serve `frontend/dist/`.
+   Siga os comandos do [guia de implantação no EC2](docs/implantacao-ec2.md)
+   para gerar e transferir esses arquivos.
+2. No EC2, copie o `.env.example` da raiz para `~/crm/.env`. Defina
+   `CRM_HOST` com o Elastic IP, gere três valores independentes com
+   `openssl rand -hex 32` para `POSTGRES_PASSWORD`, `JWT_SECRET` e
+   `DOCUMENTOS_SECRET` e libere as portas TCP 80 e 443 no grupo de segurança.
+3. Inicie os serviços na pasta `~/crm`.
+
+   ```bash
+   docker compose config --quiet
+   docker compose up -d --build --wait
+   docker compose ps
+   ```
+
+   O backend aplica as migrações na inicialização. Em uma instalação nova,
+   crie o primeiro advogado conforme o guia e acesse `https://<elastic-ip>/`.
 
 ## Requisitos
 
@@ -180,5 +206,3 @@ do Prisma fica em backend/prisma.config.ts. A instalação de
 dependências do backend gera o cliente Prisma a partir do esquema.
 O script que cria o primeiro usuário está em
 backend/src/scripts/create-user.ts.
-
-As instruções de implantação no EC2 estão em [docs/implantacao-ec2.md](docs/implantacao-ec2.md).
