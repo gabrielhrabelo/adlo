@@ -1,6 +1,6 @@
 import { clearSession, readSession, saveSession, type StoredSession } from './authSession'
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3333').replace(/\/+$/, '')
+const API_URL = '/api'
 
 export interface UserProfile {
   id: string
@@ -183,7 +183,7 @@ async function authorizedResponse(path: string, token?: string, init: RequestIni
 
   const send = async () => {
     try { return await fetch(`${API_URL}${path}`, { ...init, headers }) }
-    catch { throw new ApiError(`Não foi possível acessar a API em ${API_URL}. Confira se o backend está em execução e se VITE_API_URL está correto.`, 0) }
+    catch { throw new ApiError('Não foi possível conectar ao servidor. Tente novamente.', 0) }
   }
   let response = await send()
   if (response.status === 401 && token && session?.refreshToken) {

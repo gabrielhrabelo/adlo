@@ -1,0 +1,62 @@
+name: adlo
+
+services:
+  database:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: adlo
+      POSTGRES_DB: adlo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    init: true
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PORT: 3333
+      DATABASE_URL: postgresql://adlo:${POSTGRES_PASSWORD}@database:5432/adlo
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env}
+      DOCUMENTOS_SECRET: ${DOCUMENTOS_SECRET:?Defina DOCUMENTOS_SECRET no .env}
+      CORS_ORIGINS: https://${CRM_HOST:?Defina CRM_HOST no .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - documentos:/app/storage
+    healthcheck:
+      test: ['CMD', 'node', '-e', 'fetch("http://127.0.0.1:3333/healthz").then(response => { if (!response.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })']
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 30s
+
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    environment:
+      CRM_HOST: ${CRM_HOST:?Defina CRM_HOST no .env}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./frontend/dist:/srv:ro
+      - caddy_data:/data
+
+volumes:
+  postgres_data:
+  documentos:
+  caddy_data:

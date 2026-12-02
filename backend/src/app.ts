@@ -54,6 +54,14 @@ export function buildApp() {
   })
 
   app.setErrorHandler(errorHandler)
+  app.get('/healthz', async (_request, reply) => {
+    try {
+      await db.$queryRaw`SELECT 1`
+      return { status: 'ok' }
+    } catch {
+      return reply.code(503).send({ status: 'unavailable' })
+    }
+  })
   app.register(user.routes)
 
   // Rotas que exigem usuário autenticado (RNF06)
@@ -86,7 +94,7 @@ function criarNotificadorDeEmail(host: string): EmailNotificador {
     host,
     port,
     secure: port === 465,
-    from: process.env['SMTP_FROM'] ?? user ?? 'adlo@localhost',
+    from: process.env['SMTP_FROM'] || user || 'adlo@localhost',
     ...(user && { user }),
     ...(pass && { pass }),
   })

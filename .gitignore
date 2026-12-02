@@ -1,11 +1,13 @@
 node_modules
 .env
+.env.local
 node_modules/
 dist/
 prisma-8.md
-src/generated/
+backend/src/generated/
 .claude
 storage/
 bruno
 
 *.tsbuildinfo
+backend/.runtime/

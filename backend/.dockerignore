@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!package.json
+!prisma.config.ts
+!src/
+!src/prisma/
+!src/prisma/schema.prisma
+!src/prisma/migrations/
+!src/prisma/migrations/**
+!dist/
+!dist/**
+!.runtime/
+!.runtime/node_modules/
+!.runtime/node_modules/**
