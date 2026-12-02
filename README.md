@@ -1,14 +1,184 @@
 # ADLO
 
-O ADLO é um sistema de gestão para escritórios de advocacia. Ele reúne informações de clientes, processos de INSS e DPVAT, agendamentos, documentos e notas de atendimento, permitindo acompanhar a rotina do escritório em um só lugar.
+Compilação e execução local.
 
-## Funcionalidades disponíveis
+## Requisitos
 
-- **Acesso ao sistema:** autenticação com e-mail e senha, com login persistente entre visitas e renovação automática da sessão.
-- **Clientes:** cadastro, busca e edição de dados pessoais e de contato. Cada cliente possui uma página com seus documentos, notas e histórico, acessível pela tabela ou pelo menu de ações.
-- **Processos:** cadastro, consulta, busca e edição de processos vinculados a clientes, com área de atuação (INSS ou DPVAT), número do processo, data de abertura e tribunal.
-- **Quadro kanban:** acompanhamento dos processos por colunas e movimentação de cards entre etapas. O quadro permite alterar seu nome, criar até 20 colunas, editar nomes e cores, reorganizar a ordem e remover colunas vazias. As colunas podem ser vinculadas às etapas dos processos para atualizar seu status ao mover os cards.
-- **Agendamentos:** criação, edição e conclusão de audiências e reuniões com seleção de cliente, processo, data e horário. A listagem apresenta cliente, data, hora, tipo do processo, motivo e situação, com busca e verificação de conflitos de horário.
-- **Documentos:** envio e download de arquivos por cliente, com identificação de quem enviou e da data do upload. Aceita PDF, JPG, PNG, WebP, Word e ODT, com limite de 20 MB por arquivo.
-- **Notas e atendimentos:** registro de assunto, conteúdo e canal de atendimento — presencial, telefone, WhatsApp ou e-mail — com vínculo opcional a um processo.
-- **Histórico do cliente:** linha do tempo com cadastro, processos, documentos, notas de atendimento e criação de agendamentos, organizada da atividade mais recente à mais antiga.
+Use Node.js 24 e pnpm 12.11.2. A primeira instalação precisa de acesso
+ao registro npm para baixar as dependências. Para iniciar a aplicação,
+use PostgreSQL 17, a versão usada pelo projeto no Docker Compose.
+Você pode compilar o código antes de configurar o banco.
+
+Execute os comandos a partir da pasta que contém backend/ e frontend/.
+No ZIP de entrega, essa pasta é `adlo/`.
+
+
+## Linux (Bash)
+
+1. Instale o Node.js 24 com npm. Abra o terminal na pasta do código.
+
+   ```bash
+   npm install --global pnpm@12.11.2
+   node --version
+   pnpm --version
+   ```
+
+2. Instale as dependências e compile o backend e o frontend.
+
+   ```bash
+   cd backend
+   pnpm ci
+   pnpm run build
+
+   cd ../frontend
+   pnpm ci
+   pnpm run build
+   ```
+
+   O ponto de entrada do backend é backend/dist/main.js.
+   Os arquivos do frontend ficam em frontend/dist/.
+
+3. Para rodar a aplicação, prepare o PostgreSQL conforme a seção
+   "Banco de dados". No mesmo terminal, volte ao backend e crie o .env.
+
+   ```bash
+   cd ../backend
+   cp .env.example .env
+   node -e "for (const k of ['JWT_SECRET','DOCUMENTOS_SECRET']) console.log(k+'='+require('node:crypto').randomBytes(32).toString('hex'))"
+   nano .env
+   ```
+
+   Ajuste DATABASE_URL com os dados do seu PostgreSQL e preencha
+   JWT_SECRET e DOCUMENTOS_SECRET com os valores gerados. Mantenha
+   PORT=3333 para usar a configuração padrão do frontend.
+
+4. Aplique as migrações com o banco em execução. Em uma instalação nova,
+   crie o primeiro usuário advogado com seu nome e e-mail.
+
+   ```bash
+   pnpm exec prisma migrate deploy
+   read -rsp 'Senha do primeiro usuário: ' senha
+   printf '\n'
+   pnpm run user:create "Nome do advogado" "email@exemplo.com" "$senha"
+   unset senha
+   ```
+
+   A senha precisa ter pelo menos oito caracteres, com letra e número.
+   Depois, inicie o backend.
+
+   ```bash
+   pnpm start
+   ```
+
+5. Abra outro terminal na pasta do código para servir o frontend compilado.
+
+   ```bash
+   cd frontend
+   pnpm run preview
+   ```
+
+   Abra o endereço mostrado pelo Vite, normalmente http://localhost:4173.
+
+
+## Windows (PowerShell)
+
+1. Instale o Node.js 24 com npm. Abra o PowerShell na pasta do código.
+
+   ```powershell
+   npm.cmd install --global pnpm@12.11.2
+   node --version
+   pnpm.cmd --version
+   ```
+
+2. Instale as dependências e compile o backend e o frontend.
+
+   ```powershell
+   Set-Location .\backend
+   pnpm.cmd ci
+   pnpm.cmd run build
+
+   Set-Location ..\frontend
+   pnpm.cmd ci
+   pnpm.cmd run build
+   ```
+
+   O ponto de entrada do backend é backend\dist\main.js.
+   Os arquivos do frontend ficam em frontend\dist\.
+
+3. Para rodar a aplicação, prepare o PostgreSQL conforme a seção
+   "Banco de dados". No mesmo PowerShell, volte ao backend e crie o .env.
+
+   ```powershell
+   Set-Location ..\backend
+   Copy-Item .env.example .env
+   node -e "for (const k of ['JWT_SECRET','DOCUMENTOS_SECRET']) console.log(k+'='+require('node:crypto').randomBytes(32).toString('hex'))"
+   notepad.exe .env
+   ```
+
+   Ajuste DATABASE_URL com os dados do seu PostgreSQL e preencha
+   JWT_SECRET e DOCUMENTOS_SECRET com os valores gerados. Mantenha
+   PORT=3333 para usar a configuração padrão do frontend.
+
+4. Aplique as migrações com o banco em execução. Em uma instalação nova,
+   crie o primeiro usuário advogado. Informe o e-mail e a senha no prompt
+   de credenciais e substitua "Nome do advogado" pelo nome do usuário.
+
+   ```powershell
+   pnpm.cmd exec prisma migrate deploy
+   $credencial = Get-Credential -Message "Informe o e-mail e a senha do primeiro usuário"
+   node dist/scripts/create-user.js "Nome do advogado" $credencial.UserName ($credencial.GetNetworkCredential().Password)
+   Remove-Variable credencial
+   ```
+
+   A senha precisa ter pelo menos oito caracteres, com letra e número.
+   Depois, inicie o backend.
+
+   ```powershell
+   pnpm.cmd start
+   ```
+
+5. Abra outro PowerShell na pasta do código para servir o frontend compilado.
+
+   ```powershell
+   Set-Location .\frontend
+   pnpm.cmd run preview
+   ```
+
+   Abra o endereço mostrado pelo Vite, normalmente http://localhost:4173.
+
+
+## Banco de dados
+
+Se você já tem um PostgreSQL disponível, use um banco vazio e um usuário
+com permissão para criar tabelas. Para uma instalação local, conecte-se ao
+banco postgres como administrador pelo pgAdmin ou pelo psql e execute
+cada comando separadamente. Troque TROQUE_ESTA_SENHA pela senha da conta
+do banco.
+
+```sql
+CREATE ROLE adlo LOGIN PASSWORD 'TROQUE_ESTA_SENHA';
+CREATE DATABASE adlo OWNER adlo;
+```
+
+Para esse exemplo, use a URL abaixo no backend/.env.
+
+```dotenv
+DATABASE_URL=postgresql://adlo:TROQUE_ESTA_SENHA@127.0.0.1:5432/adlo
+```
+
+Se a senha tiver caracteres reservados em URLs, como @, # ou %, use a
+forma codificada na URL.
+
+Os scripts SQL estão em backend/src/prisma/migrations/. Cada pasta
+de migração contém um arquivo migration.sql. O comando
+pnpm exec prisma migrate deploy, executado em backend, aplica as
+migrações pendentes na ordem registrada pelo Prisma. No PowerShell,
+use pnpm.cmd exec prisma migrate deploy.
+
+O esquema fica em backend/src/prisma/schema.prisma e a configuração
+do Prisma fica em backend/prisma.config.ts. A instalação de
+dependências do backend gera o cliente Prisma a partir do esquema.
+O script que cria o primeiro usuário está em
+backend/src/scripts/create-user.ts.
+
+As instruções de implantação no EC2 estão em [docs/implantacao-ec2.md](docs/implantacao-ec2.md).
