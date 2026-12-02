@@ -46,13 +46,12 @@ ela se chama `adlo/`.
    ```bash
    cd ../backend
    cp .env.example .env
-   node -e "for (const k of ['JWT_SECRET','DOCUMENTOS_SECRET']) console.log(k+'='+require('node:crypto').randomBytes(32).toString('hex'))"
    nano .env
    ```
 
-   Copie a `DATABASE_URL` indicada na seção do banco e preencha
-   `JWT_SECRET` e `DOCUMENTOS_SECRET` com os valores gerados. Mantenha
-   `PORT=3333` para usar a configuração padrão do frontend.
+   Na `DATABASE_URL`, use a senha que você escolheu para o banco.
+   Preencha `JWT_SECRET` conforme a seção [Segredos do backend](#segredos-do-backend).
+   Mantenha `PORT=3333` para usar a configuração padrão do frontend.
 
 4. Aplique as migrações com o banco em execução. Em uma instalação nova,
    crie o primeiro usuário advogado com seu nome e e-mail.
@@ -113,13 +112,12 @@ ela se chama `adlo/`.
    ```powershell
    Set-Location ..\backend
    Copy-Item .env.example .env
-   node -e "for (const k of ['JWT_SECRET','DOCUMENTOS_SECRET']) console.log(k+'='+require('node:crypto').randomBytes(32).toString('hex'))"
    notepad.exe .env
    ```
 
-   Copie a `DATABASE_URL` indicada na seção do banco e preencha
-   `JWT_SECRET` e `DOCUMENTOS_SECRET` com os valores gerados. Mantenha
-   `PORT=3333` para usar a configuração padrão do frontend.
+   Na `DATABASE_URL`, use a senha que você escolheu para o banco.
+   Preencha `JWT_SECRET` conforme a seção [Segredos do backend](#segredos-do-backend).
+   Mantenha `PORT=3333` para usar a configuração padrão do frontend.
 
 4. Aplique as migrações com o banco em execução. Em uma instalação nova,
    crie o primeiro usuário advogado. Informe o e-mail e a senha no prompt
@@ -149,20 +147,32 @@ ela se chama `adlo/`.
    No navegador, acesse o endereço que o Vite mostrar (geralmente
    `http://localhost:4173`) e entre com o e-mail e a senha que você cadastrou.
 
+## Segredos do backend
+
+Gere um valor aleatório de pelo menos 32 caracteres no seu gerenciador de
+senhas e cole em `JWT_SECRET` no `.env`. Se tiver OpenSSL, você também pode
+gerar esse valor com `openssl rand -hex 32`.
+
+`DOCUMENTOS_SECRET` é opcional no uso local. Para preenchê-lo, gere outro
+valor aleatório. Se deixar o campo vazio, o backend deriva a chave dos
+documentos a partir de `JWT_SECRET`.
+
 ## Banco de dados com Docker
 
 Com o Docker em execução, rode este comando no Bash ou no PowerShell. O
 PostgreSQL cria o banco `adlo`, e o Docker publica a porta apenas no seu
 computador. Os dados ficam no volume `adlo-postgres-data`.
+Troque `SUA_SENHA` pela senha que você escolheu para o banco.
 
 ```sh
-docker run -d --name adlo-postgres -p 127.0.0.1:5432:5432 -e POSTGRES_USER=adlo -e POSTGRES_PASSWORD=adlo_local -e POSTGRES_DB=adlo -v adlo-postgres-data:/var/lib/postgresql/data postgres:17
+docker run -d --name adlo-postgres -p 127.0.0.1:5432:5432 -e POSTGRES_USER=adlo -e 'POSTGRES_PASSWORD=SUA_SENHA' -e POSTGRES_DB=adlo -v adlo-postgres-data:/var/lib/postgresql/data postgres:17
 ```
 
-Use a URL abaixo no `backend/.env`.
+No `backend/.env`, preencha a URL com a mesma senha. Se ela tiver
+caracteres reservados, como `@`, `#` ou `%`, use a forma codificada na URL.
 
 ```dotenv
-DATABASE_URL=postgresql://adlo:adlo_local@127.0.0.1:5432/adlo
+DATABASE_URL=postgresql://adlo:SUA_SENHA@127.0.0.1:5432/adlo
 ```
 
 Se a porta `5432` já estiver em uso, troque o mapeamento por
