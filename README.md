@@ -1,6 +1,6 @@
 # ADLO
 
-Compilação e execução local.
+Compilação e execução local
 
 ## Requisitos para compilação manual
 
