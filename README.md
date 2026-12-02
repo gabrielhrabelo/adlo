@@ -1,8 +1,8 @@
 # ADLO
 
-Compilação e execução local com PostgreSQL no Docker.
+Compilação e execução local.
 
-## Requisitos
+## Requisitos para compilação manual
 
 Para compilar e rodar o backend e o frontend, use Node.js 24 e pnpm
 12.11.2. O pnpm baixa as dependências do registro npm na primeira
@@ -201,3 +201,41 @@ do Prisma fica em backend/prisma.config.ts. A instalação de
 dependências do backend gera o cliente Prisma a partir do esquema.
 O script que cria o primeiro usuário está em
 backend/src/scripts/create-user.ts.
+
+## Alternativa com Docker Compose
+
+1. Instale o Docker com Compose. No Windows, use o Docker Desktop em
+   modo de contêineres Linux.
+2. Na pasta do projeto, entre em `docker/local` e copie `.env.example`
+   para `.env`.
+
+   ```bash
+   cd docker/local
+   cp .env.example .env
+   ```
+
+   No PowerShell, use `Copy-Item .env.example .env` para fazer a cópia.
+3. Abra o `.env` e preencha `POSTGRES_PASSWORD` com uma senha sua, usando
+   letras e números para que funcione também na URL do banco. Preencha
+   `JWT_SECRET` conforme a seção [Segredos do backend](#segredos-do-backend).
+4. Ainda em `docker/local`, suba a aplicação.
+
+   ```sh
+   docker compose up --build -d --wait
+   ```
+
+   O Compose compila o backend e o frontend, inicia o PostgreSQL e
+   espera os serviços ficarem prontos. O backend aplica as migrações na
+   inicialização. Você só precisa do Docker na máquina para esse fluxo.
+5. No primeiro uso, troque o nome, o e-mail e a senha do exemplo para
+   criar sua conta de advogado. Use uma senha com pelo menos oito
+   caracteres, incluindo letra e número.
+
+   ```sh
+   docker compose exec backend node dist/scripts/create-user.js 'Nome do advogado' 'email@exemplo.com' 'SUA_SENHA_DE_ACESSO'
+   ```
+
+   Abra `http://localhost:4173` e entre com o e-mail e a senha que cadastrou.
+
+Use `docker compose down` na pasta `docker/local` para parar a aplicação.
+Os volumes do banco e dos documentos são reaproveitados na próxima execução.

@@ -1,0 +1,62 @@
+name: adlo-local
+
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: adlo
+      POSTGRES_DB: adlo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, adlo, -d, adlo]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build:
+      context: ../..
+      dockerfile: docker/local/Dockerfile
+      target: backend
+    init: true
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      PORT: 3333
+      DATABASE_URL: postgresql://adlo:${POSTGRES_PASSWORD:?Preencha POSTGRES_PASSWORD no .env}@database:5432/adlo
+      JWT_SECRET: ${JWT_SECRET:?Preencha JWT_SECRET no .env}
+      DOCUMENTOS_SECRET: ${DOCUMENTOS_SECRET:-}
+    volumes:
+      - documentos:/app/storage
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:3333/healthz").then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: docker/local/Dockerfile
+      target: frontend
+    init: true
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      API_PROXY_TARGET: http://backend:3333
+    ports:
+      - '127.0.0.1:4173:4173'
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:4173/api/healthz").then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+volumes:
+  postgres_data:
+  documentos:
